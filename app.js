@@ -218,8 +218,9 @@
     }).join('');
     var autor = p.autor.toUpperCase();
     if (autor.length > 30) autor = autor.slice(0, 29).trim() + '…';
-    /* Etiqueta al pie centrada: negra en Historia, bermellón en Praxis,
-       ancha, con aire a los costados y levantada del marco inferior. */
+    /* Etiqueta al pie con el autor alineado a la izquierda: negra en Historia,
+       bermellón en Praxis, ancha, con aire a los costados y levantada del
+       marco inferior. */
     return '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg" ' + ariaPortada(p, label) + '>' +
       '<rect width="300" height="420" fill="' + pal.papel + '"/>' +
       '<rect x="12" y="12" width="276" height="396" fill="none" stroke="' + pal.tinta + '" stroke-width="2"/>' +
@@ -228,7 +229,7 @@
       '<rect x="19" y="88" width="7" height="132" fill="' + ac + '"/>' +
       txt +
       '<rect x="32" y="362" width="236" height="26" fill="' + etiquetaPortada(p) + '"/>' +
-      '<text x="150" y="379" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="9" letter-spacing="1.6" fill="' + pal.papel + '">' +
+      '<text x="42" y="379" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="9" letter-spacing="1.6" fill="' + pal.papel + '">' +
       esc(autor) + '</text>' +
       '</svg>';
   }
