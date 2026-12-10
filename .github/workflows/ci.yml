@@ -34,10 +34,14 @@ jobs:
       - name: Revisar sintaxis del JavaScript
         run: |
           node --check app.js
+          node --check admin.js
           node --check worker/index.js
+          node --check worker/admin.js
+          node --check worker/inventario.js
+          node --check worker/seed.js
 
       - name: Validar HTML
-        run: npx --yes html-validate@9 index.html
+        run: npx --yes html-validate@9 index.html admin.html
 
       - name: Construir dist/
         run: node scripts/build.mjs

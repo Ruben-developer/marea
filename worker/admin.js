@@ -25,6 +25,43 @@ const CAMPOS_EDITABLES = [
 ];
 const COLECCIONES = ['historia', 'praxis', 'otros'];
 
+/* Adaptador mínimo con la forma de D1 sobre el Durable Object Inventario.
+   Así las consultas del admin siguen siendo SQL y no cambian. */
+class Sentencia {
+  constructor(stub, sql, params = []) {
+    this.stub = stub;
+    this.sql = sql;
+    this.params = params;
+  }
+
+  bind(...params) {
+    return new Sentencia(this.stub, this.sql, params);
+  }
+
+  async first() {
+    const filas = await this.stub.query(this.sql, this.params);
+    return filas.length ? filas[0] : null;
+  }
+
+  async all() {
+    return { results: await this.stub.query(this.sql, this.params) };
+  }
+
+  async run() {
+    const r = await this.stub.run(this.sql, this.params);
+    return { meta: { changes: r.changes } };
+  }
+}
+
+function baseDe(env) {
+  if (!env.INVENTARIO) return null;
+  const stub = env.INVENTARIO.get(env.INVENTARIO.idFromName('marea'));
+  return {
+    prepare: (sql) => new Sentencia(stub, sql),
+    batch: (items) => stub.batch(items.map((s) => ({ sql: s.sql, params: s.params }))),
+  };
+}
+
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -122,7 +159,7 @@ function ipDe(request) {
 }
 
 async function demasiadosIntentos(env, ip) {
-  const fila = await env.DB.prepare(
+  const fila = await baseDe(env).prepare(
     'SELECT intentos, ultimo FROM login_intentos WHERE ip = ?',
   ).bind(ip).first();
   if (!fila) return false;
@@ -131,7 +168,7 @@ async function demasiadosIntentos(env, ip) {
 }
 
 async function anotarFallo(env, ip) {
-  await env.DB.prepare(`
+  await baseDe(env).prepare(`
     INSERT INTO login_intentos (ip, intentos, ultimo) VALUES (?, 1, ?)
     ON CONFLICT (ip) DO UPDATE SET
       intentos = CASE
@@ -142,7 +179,7 @@ async function anotarFallo(env, ip) {
 }
 
 async function limpiarFallos(env, ip) {
-  await env.DB.prepare('DELETE FROM login_intentos WHERE ip = ?').bind(ip).run();
+  await baseDe(env).prepare('DELETE FROM login_intentos WHERE ip = ?').bind(ip).run();
 }
 
 function norm(value) {
@@ -175,7 +212,7 @@ async function normalizarTitulo(env, titulo, idActual = null) {
   let candidato = base;
   let n = 2;
   for (;;) {
-    const fila = await env.DB.prepare(
+    const fila = await baseDe(env).prepare(
       'SELECT id FROM titulos WHERE titulo_norm = ?',
     ).bind(candidato).first();
     if (!fila || fila.id === idActual) return candidato;
@@ -194,8 +231,8 @@ function csvCell(value) {
 }
 
 async function handleCatalogo(env) {
-  if (!env.DB) return error('Base de datos no configurada', 503);
-  const { results } = await env.DB.prepare(`
+  if (!baseDe(env)) return error('Base de datos no configurada', 503);
+  const { results } = await baseDe(env).prepare(`
     SELECT id, titulo, autor, coleccion, paginas, sinopsis, archivo,
            precio, stock, impreso, destacado
     FROM titulos
@@ -259,7 +296,7 @@ async function handleLogout(request) {
 
 async function handleTitulos(request, env, url) {
   if (url.pathname === '/api/admin/titulos' && request.method === 'GET') {
-    const { results } = await env.DB.prepare(
+    const { results } = await baseDe(env).prepare(
       'SELECT * FROM titulos ORDER BY publicado DESC, orden, titulo',
     ).all();
     return json(results);
@@ -290,7 +327,7 @@ async function handleTitulos(request, env, url) {
     const destacado = body.destacado ? 1 : 0;
     const sinopsis = texto(body.sinopsis, 20000);
     const notas = texto(body.notas, 2000);
-    await env.DB.prepare(`
+    await baseDe(env).prepare(`
       INSERT INTO titulos
         (id, titulo, titulo_norm, autor, coleccion, paginas, sinopsis, archivo,
          precio, stock, impreso, publicado, destacado, orden, vendidos_base, notas)
@@ -300,7 +337,7 @@ async function handleTitulos(request, env, url) {
       sinopsis, archivo, precio, stock, impreso, publicado, destacado,
       orden, vendidos, notas,
     ).run();
-    const fila = await env.DB.prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
+    const fila = await baseDe(env).prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
     return json(fila, 201);
   }
 
@@ -320,21 +357,21 @@ async function handleTitulos(request, env, url) {
     if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000) {
       return error('Ajuste de stock inválido', 400);
     }
-    const actual = await env.DB.prepare('SELECT stock FROM titulos WHERE id = ?').bind(id).first();
+    const actual = await baseDe(env).prepare('SELECT stock FROM titulos WHERE id = ?').bind(id).first();
     if (!actual) return error('Título no encontrado', 404);
     const siguiente = actual.stock + delta;
     if (siguiente < 0) return error('El stock no puede quedar negativo', 400);
     const motivo = texto(body.motivo, 40) || 'ajuste';
     const nota = texto(body.nota, 200);
-    await env.DB.batch([
-      env.DB.prepare(
+    await baseDe(env).batch([
+      baseDe(env).prepare(
         "UPDATE titulos SET stock = ?, actualizado_en = datetime('now') WHERE id = ?",
       ).bind(siguiente, id),
-      env.DB.prepare(
+      baseDe(env).prepare(
         'INSERT INTO movimientos (titulo_id, delta, motivo, nota) VALUES (?, ?, ?, ?)',
       ).bind(id, delta, motivo, nota),
     ]);
-    const fila = await env.DB.prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
+    const fila = await baseDe(env).prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
     return json(fila);
   }
 
@@ -388,11 +425,11 @@ async function handleTitulos(request, env, url) {
     }
     if (!sets.length) return error('Nada que actualizar', 400);
     sets.push("actualizado_en = datetime('now')");
-    const info = await env.DB.prepare(
+    const info = await baseDe(env).prepare(
       `UPDATE titulos SET ${sets.join(', ')} WHERE id = ?`,
     ).bind(...valores, id).run();
     if (!info.meta.changes) return error('Título no encontrado', 404);
-    const fila = await env.DB.prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
+    const fila = await baseDe(env).prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
     return json(fila);
   }
 
@@ -400,7 +437,7 @@ async function handleTitulos(request, env, url) {
 }
 
 async function handleExport(request, env, url) {
-  const { results } = await env.DB.prepare(
+  const { results } = await baseDe(env).prepare(
     'SELECT * FROM titulos ORDER BY publicado DESC, orden, titulo',
   ).all();
   if (url.pathname.endsWith('.json')) {
@@ -433,7 +470,7 @@ export async function handleApi(request, env, url) {
   }
 
   if (!url.pathname.startsWith('/api/admin/')) return error('No encontrado', 404);
-  if (!env.DB) return error('Base de datos no configurada', 503);
+  if (!baseDe(env)) return error('Base de datos no configurada', 503);
 
   if (url.pathname === '/api/admin/login') return handleLogin(request, env);
   if (url.pathname === '/api/admin/logout' && request.method === 'POST') {

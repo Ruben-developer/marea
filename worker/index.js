@@ -14,6 +14,8 @@
 
 import { handleAdminPage, handleApi } from './admin.js';
 
+export { Inventario } from './inventario.js';
+
 const PDF_PREFIX = '/pdfs/';
 const STATS_PATH = '/api/descargas';
 const MAX_FILE = 240;
