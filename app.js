@@ -117,6 +117,7 @@
       enlace: p.enlace || null,
       precio: num(p.precio),
       stock: num(p.stock) || 0,
+      impreso: p.impreso !== false,
       destacado: !!p.destacado
     };
   }
@@ -321,13 +322,13 @@
     return partes.join(' · ');
   }
 
-  /* Tres estados: sin PDF (Próximamente), con PDF y precio (en venta)
-     y con PDF sin precio (solo digital). El stock agotado deja el
-     título en «Solo digital» y deshabilita solo el encargo. */
+  /* Tres estados: sin PDF (Próximamente), con edición impresa (en venta,
+     aunque no quede stock) y solo digital. El stock agotado se muestra
+     como «Agotado» y deshabilita solo el encargo. */
   function estadoPublicacion(p) {
     if (!hayDescarga(p)) return 'proximamente';
-    if (hayImpreso(p)) return 'venta';
-    return 'digital';
+    if (!p.impreso || !hayImpreso(p)) return 'digital';
+    return 'venta';
   }
 
   function puedeEncargar(p) {
@@ -337,7 +338,8 @@
   function estadoTexto(p) {
     var estado = estadoPublicacion(p);
     if (estado === 'proximamente') return 'Próximamente';
-    if (estado === 'digital' || p.stock <= 0) return 'Solo digital';
+    if (estado === 'digital') return 'Solo digital';
+    if (p.stock <= 0) return 'Agotado';
     return 'Impreso ' + clp(p.precio) + ' · quedan ' + p.stock;
   }
 
@@ -489,7 +491,7 @@
     if (p.paginas) datos += '<dt>Páginas</dt><dd>' + p.paginas + '</dd>';
     if (estado === 'venta') {
       datos += '<dt>Impreso</dt><dd>' +
-        (stock ? clp(p.precio) + ' · ' + p.stock + ' en stock' : 'Agotado · solo digital') + '</dd>';
+        (stock ? clp(p.precio) + ' · ' + p.stock + ' en stock' : 'Agotado · PDF libre') + '</dd>';
     }
 
     $('#fichaBody').innerHTML =
