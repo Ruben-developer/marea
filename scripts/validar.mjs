@@ -47,11 +47,13 @@ catalogo.forEach((p, i) => {
   if (ids.has(id)) errores.push(`${donde} ${nombre}: id repetido «${id}» (ya en ${ids.get(id)})`);
   else ids.set(id, donde);
 
-  ['paginas', 'precio', 'stock'].forEach(c => {
+  ['paginas', 'precio'].forEach(c => {
     if (!numero(p[c])) errores.push(`${donde} ${nombre}: «${c}» debe ser número o null (tiene ${JSON.stringify(p[c])})`);
   });
   if (typeof p.precio === 'number' && p.precio < 0) errores.push(`${donde} ${nombre}: precio negativo`);
-  if (typeof p.stock === 'number' && p.stock < 0) errores.push(`${donde} ${nombre}: stock negativo`);
+  if (typeof p.disponible !== 'boolean') {
+    errores.push(`${donde} ${nombre}: «disponible» debe ser true o false (el stock exacto no se publica)`);
+  }
   if (typeof p.destacado !== 'boolean') errores.push(`${donde} ${nombre}: «destacado» debe ser true o false`);
 
   if (p.archivo && p.enlace) avisos.push(`${donde} ${nombre}: tiene «archivo» y «enlace»; se usará el archivo`);

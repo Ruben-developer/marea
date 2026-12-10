@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#e9e1cd">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="/admin.css?v=20261210a">
+<link rel="stylesheet" href="/admin.css?v=20261210d">
 </head>
 <body>
 <main class="wrap">
@@ -40,6 +40,12 @@
       </div>
     </header>
 
+    <nav class="view-tabs" aria-label="Vistas del admin">
+      <button class="view-tab is-active" type="button" data-view="inventario" aria-pressed="true">Inventario</button>
+      <button class="view-tab" type="button" data-view="panel" aria-pressed="false">Panel de ventas</button>
+    </nav>
+
+    <section id="viewInventario" class="view">
     <div class="filters">
       <label class="sr-only" for="q">Buscar</label>
       <input id="q" type="search" placeholder="Buscar título o autor…" autocomplete="off">
@@ -58,19 +64,21 @@
         <option value="digital">Solo digital</option>
         <option value="oculto">Oculto</option>
       </select>
+      <label class="check-inline"><input id="dest" type="checkbox"> Solo destacados</label>
     </div>
 
     <div class="table-wrap">
       <table id="tabla">
         <thead>
           <tr>
+            <th scope="col"><span class="sr-only">Destacado</span></th>
             <th scope="col">Estado</th>
             <th scope="col">Título</th>
             <th scope="col">Colección</th>
             <th scope="col" class="num">Págs.</th>
             <th scope="col" class="num">Precio</th>
             <th scope="col" class="num">Stock</th>
-            <th scope="col" class="num">Vendidos</th>
+            <th scope="col" class="num" title="Vendidos históricos del Excel">Base</th>
             <th scope="col">Web</th>
             <th scope="col"><span class="sr-only">Acciones</span></th>
           </tr>
@@ -79,6 +87,75 @@
       </table>
       <p id="vacio" class="empty" hidden>No hay títulos con esos filtros.</p>
     </div>
+    </section>
+
+    <section id="viewPanel" class="view" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Ventas e inventario</h2>
+          <p class="muted" id="panelInfo">Cargando…</p>
+        </div>
+        <button class="btn" id="refreshPanel" type="button">Actualizar</button>
+      </div>
+
+      <div id="kpis" class="kpis" aria-live="polite"></div>
+
+      <div class="panel-grid">
+        <section class="panel-card">
+          <h2>Ventas registradas por mes</h2>
+          <p class="panel-note">Solo ventas anotadas desde este panel; el histórico del Excel no tiene fecha.</p>
+          <div id="chartMes" class="chart"></div>
+        </section>
+        <section class="panel-card">
+          <h2>Ventas por colección</h2>
+          <p class="panel-note">Histórico del Excel más ventas registradas.</p>
+          <div id="chartCol" class="chart"></div>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Ventas por título</h2>
+          <p class="panel-note">Base = histórico del Excel · Ventas = anotadas en el admin · Ingresos al precio actual.</p>
+        </div>
+        <div class="table-wrap panel-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Colección</th>
+                <th scope="col" class="num">Base</th>
+                <th scope="col" class="num">Ventas</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="num">Ingresos</th>
+                <th scope="col" class="num">Stock</th>
+                <th scope="col">Web</th>
+              </tr>
+            </thead>
+            <tbody id="tablaVentas"></tbody>
+          </table>
+          <p id="ventasVacio" class="empty" hidden>Sin ventas registradas todavía.</p>
+        </div>
+      </section>
+
+      <div class="panel-grid">
+        <section class="panel-card">
+          <h2>Stock bajo</h2>
+          <p class="panel-note" id="stockBajoNota"></p>
+          <div id="stockBajo"></div>
+        </section>
+        <section class="panel-card">
+          <h2>Agotados</h2>
+          <p class="panel-note">Títulos publicados sin ejemplares.</p>
+          <div id="agotados"></div>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <h2>Movimientos recientes</h2>
+        <div id="movimientos"></div>
+      </section>
+    </section>
   </section>
 </main>
 
@@ -138,6 +215,6 @@
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="/admin.js?v=20261210a"></script>
+<script src="/admin.js?v=20261210d"></script>
 </body>
 </html>

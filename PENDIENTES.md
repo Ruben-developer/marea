@@ -16,6 +16,9 @@ quedaron ocultos en el admin.
 - [x] Importar los 38 títulos desde el Excel, sin modificarlo.
 - [x] Precio único de 1000 CLP para todos los impresos.
 - [x] Stock inicial desde la columna `Cantidad`; después se ajusta a mano.
+- [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
+- [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
+- [x] Registrar ventas desde el admin y panel de ventas e inventario con gráficas.
 - [x] Separar `impreso` de `publicado` para distinguir «Solo digital», «Agotado»
       y «Oculto».
 - [ ] **Sinopsis de los 17 ocultos**: escribirla antes de publicarlos.
@@ -53,7 +56,8 @@ enlace de Mega (18 antiguas, 11 actuales, 2 hackratas). El WordPress se va a ret
 - [x] Admin propio en `/admin` sobre Durable Object con SQLite.
 - [x] Retirar Pages CMS y sus archivos de configuración.
 - [ ] Pasar el release de beta a producción (`main` → https://marea.antarquia.cl/).
-- [ ] Verificar en producción: catálogo de 21, precios 1000, stock, login y export.
+- [ ] Verificar en producción: catálogo de 21, precios 1000, stock oculto,
+      login, panel de ventas y export.
 - [ ] Retirar el aviso del WordPress viejo y enlazar el catálogo desde
       `porlaanarquia.antarquia.cl`.
 

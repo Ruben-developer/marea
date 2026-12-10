@@ -8,7 +8,9 @@
   var state = {
     titulos: [],
     editando: null,
-    filtros: { q: '', col: '', estado: '' }
+    vista: 'inventario',
+    panel: null,
+    filtros: { q: '', col: '', estado: '', dest: false }
   };
   var toastTimer = null;
 
@@ -16,6 +18,37 @@
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  function clp(n) {
+    var valor = Number(n) || 0;
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency', currency: 'CLP', maximumFractionDigits: 0
+    }).format(valor);
+  }
+
+  function numero(n) {
+    return new Intl.NumberFormat('es-CL').format(Number(n) || 0);
+  }
+
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
+    'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  function etiquetaMes(mes) {
+    var partes = String(mes || '').split('-');
+    var m = Number(partes[1]);
+    if (!m || m < 1 || m > 12) return String(mes || '');
+    return MESES[m - 1] + (partes[0] ? ' ' + partes[0].slice(2) : '');
+  }
+
+  function fechaCorta(valor) {
+    if (!valor) return '';
+    var s = String(valor);
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) s = s.replace(' ', 'T') + 'Z';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(valor);
+    return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' }) + ' ' +
+      d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
   }
 
   function toast(message, isError) {
@@ -67,6 +100,10 @@
   function fila(t) {
     var estado = estadoDe(t);
     return '<tr>' +
+      '<td><button class="star' + (t.destacado ? ' on' : '') + '" type="button" ' +
+        'data-destacar="' + esc(t.id) + '" aria-pressed="' + (t.destacado ? 'true' : 'false') + '" ' +
+        'aria-label="' + (t.destacado ? 'Quitar destacado' : 'Marcar como destacado') + ' de ' + esc(t.titulo) + '">' +
+        (t.destacado ? '★' : '☆') + '</button></td>' +
       '<td><span class="badge ' + estado + '">' + ETIQUETA[estado] + '</span></td>' +
       '<td>' +
         '<button class="link" type="button" data-edit="' + esc(t.id) + '">' + esc(t.titulo) + '</button>' +
@@ -85,7 +122,11 @@
       '<td class="num">' + t.vendidos_base + '</td>' +
       '<td><label class="switch"><input type="checkbox" data-field="publicado" data-id="' + esc(t.id) + '" ' +
         (t.publicado ? 'checked ' : '') + 'aria-label="Publicado en la web"><span></span></label></td>' +
-      '<td><button class="btn btn-small" type="button" data-edit="' + esc(t.id) + '">Editar</button></td>' +
+      '<td class="row-actions">' +
+        '<button class="btn btn-small" type="button" data-edit="' + esc(t.id) + '">Editar</button>' +
+        '<button class="btn btn-small btn-venta" type="button" data-venta="' + esc(t.id) + '"' +
+          (t.stock > 0 ? '' : ' disabled') + ' aria-label="Registrar venta de ' + esc(t.titulo) + '">Vender</button>' +
+      '</td>' +
     '</tr>';
   }
 
@@ -94,6 +135,7 @@
     var lista = state.titulos.filter(function (t) {
       if (state.filtros.col && t.coleccion !== state.filtros.col) return false;
       if (state.filtros.estado && estadoDe(t) !== state.filtros.estado) return false;
+      if (state.filtros.dest && !t.destacado) return false;
       if (q && (t.titulo + ' ' + t.autor).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
@@ -120,6 +162,7 @@
   function mostrarApp() {
     $('#loginView').hidden = true;
     $('#appView').hidden = false;
+    mostrarVista('inventario');
     cargar();
   }
 
@@ -183,6 +226,7 @@
       $('#editDlg').close();
       toast('Guardado');
       await cargar();
+      invalidarPanel();
     } catch (err) {
       $('#editError').textContent = err.message;
     }
@@ -200,6 +244,7 @@
       if (i >= 0) state.titulos[i] = actualizado;
       render();
       toast('Guardado');
+      invalidarPanel();
     } catch (err) {
       toast(err.message, true);
       cargar();
@@ -215,9 +260,199 @@
       if (i >= 0) state.titulos[i] = actualizado;
       render();
       toast(delta > 0 ? 'Stock sumado' : 'Stock restado');
+      invalidarPanel();
     } catch (err) {
       toast(err.message, true);
     }
+  }
+
+  function reemplazarTitulo(actualizado) {
+    var i = state.titulos.findIndex(function (t) { return t.id === actualizado.id; });
+    if (i >= 0) state.titulos[i] = actualizado;
+  }
+
+  async function toggleDestacado(id) {
+    var t = state.titulos.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    try {
+      var actualizado = await api('/api/admin/titulos/' + encodeURIComponent(id), {
+        method: 'PATCH', body: JSON.stringify({ destacado: !t.destacado })
+      });
+      reemplazarTitulo(actualizado);
+      render();
+      toast(actualizado.destacado ? 'Marcado como destacado' : 'Quitado de destacados');
+      invalidarPanel();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function registrarVenta(id) {
+    var t = state.titulos.filter(function (x) { return x.id === id; })[0];
+    if (!t || t.stock <= 0) return;
+    if (!window.confirm('¿Registrar una venta de «' + t.titulo + '»? Se restará 1 del stock.')) return;
+    try {
+      var actualizado = await api('/api/admin/titulos/' + encodeURIComponent(id) + '/venta', {
+        method: 'POST', body: JSON.stringify({ cantidad: 1, nota: 'venta anotada en el admin' })
+      });
+      reemplazarTitulo(actualizado);
+      render();
+      toast('Venta registrada');
+      invalidarPanel();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function invalidarPanel() {
+    state.panel = null;
+    if (state.vista === 'panel') cargarPanel();
+  }
+
+  function mostrarVista(vista) {
+    if (vista !== 'panel') vista = 'inventario';
+    state.vista = vista;
+    $('#viewInventario').hidden = vista !== 'inventario';
+    $('#viewPanel').hidden = vista !== 'panel';
+    var tabs = document.querySelectorAll('.view-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var activa = tabs[i].dataset.view === vista;
+      tabs[i].classList.toggle('is-active', activa);
+      tabs[i].setAttribute('aria-pressed', activa ? 'true' : 'false');
+    }
+    if (vista === 'panel') cargarPanel();
+  }
+
+  /* =========================================================
+     PANEL · métricas y gráficas
+     ========================================================= */
+  async function cargarPanel() {
+    if (state.panel) { renderPanel(); return; }
+    $('#kpis').innerHTML = '<p class="empty">Cargando métricas…</p>';
+    try {
+      state.panel = await api('/api/admin/panel');
+      renderPanel();
+    } catch (err) {
+      $('#kpis').innerHTML = '<p class="empty">No se pudo cargar el panel: ' + esc(err.message) + '</p>';
+    }
+  }
+
+  function kpi(etiqueta, valor, nota) {
+    return '<div class="kpi">' +
+      '<span class="kpi-label">' + esc(etiqueta) + '</span>' +
+      '<strong class="kpi-value">' + esc(valor) + '</strong>' +
+      (nota ? '<span class="kpi-note">' + esc(nota) + '</span>' : '') +
+      '</div>';
+  }
+
+  function svgMeses(meses) {
+    if (!meses.length) return '<p class="empty">Aún no hay ventas registradas.</p>';
+    var ultimos = meses.slice(-12);
+    var max = 0;
+    ultimos.forEach(function (m) { if (m.unidades > max) max = m.unidades; });
+    if (max <= 0) max = 1;
+    var W = 620, H = 230, padX = 30, padTop = 24, padBottom = 34;
+    var util = W - padX * 2;
+    var ancho = Math.min(84, util / ultimos.length);
+    var gap = Math.min(14, ancho * 0.22);
+    var inicio = padX + (util - ancho * ultimos.length) / 2;
+    var altoUtil = H - padTop - padBottom;
+    var barras = ultimos.map(function (m, i) {
+      var h = Math.round((m.unidades / max) * altoUtil);
+      if (m.unidades > 0 && h < 2) h = 2;
+      var x = inicio + i * ancho + gap / 2;
+      var y = H - padBottom - h;
+      var w = Math.max(2, ancho - gap);
+      var cx = x + w / 2;
+      return '<rect class="chart-bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) +
+        '" width="' + w.toFixed(1) + '" height="' + h + '"></rect>' +
+        (m.unidades ? '<text class="chart-value" x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) +
+          '" text-anchor="middle">' + m.unidades + '</text>' : '') +
+        '<text class="chart-label" x="' + cx.toFixed(1) + '" y="' + (H - 12) +
+          '" text-anchor="middle">' + esc(etiquetaMes(m.mes)) + '</text>';
+    }).join('');
+    return '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
+      'aria-label="Ventas registradas por mes"><title>Ventas registradas por mes</title>' +
+      '<line class="chart-axis" x1="' + padX + '" y1="' + (H - padBottom) + '" x2="' + (W - padX) +
+      '" y2="' + (H - padBottom) + '"></line>' + barras + '</svg>';
+  }
+
+  function svgColecciones(cols) {
+    if (!cols.length) return '<p class="empty">Sin datos de colecciones.</p>';
+    var max = 0;
+    cols.forEach(function (c) { if (c.vendidos_total > max) max = c.vendidos_total; });
+    if (max <= 0) max = 1;
+    return '<ul class="bars">' + cols.map(function (c) {
+      var pct = Math.max(1, Math.round((c.vendidos_total / max) * 100));
+      return '<li>' +
+        '<span class="bar-name">' + esc(COLECCIONES[c.coleccion] || c.coleccion) + '</span>' +
+        '<svg class="bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">' +
+          '<rect class="bar-bg" width="100" height="8"></rect>' +
+          '<rect class="bar-fill" width="' + pct + '" height="8"></rect>' +
+        '</svg>' +
+        '<span class="bar-value">' + numero(c.vendidos_total) + '</span>' +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function listaPanel(items, texto) {
+    if (!items.length) return '<p class="empty">Nada por aquí.</p>';
+    return '<ul class="mini-list">' + items.map(function (t) {
+      return '<li><button class="link" type="button" data-edit="' + esc(t.id) + '">' +
+        esc(t.titulo) + '</button><span class="mini-meta">' + texto(t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderPanel() {
+    var d = state.panel;
+    if (!d) return;
+    var t = d.totales;
+    $('#panelInfo').textContent = t.titulos + ' títulos · ' + t.publicados + ' publicados · ' +
+      t.destacados + ' destacados · actualizado ' + fechaCorta(d.generado_en);
+
+    $('#kpis').innerHTML =
+      kpi('Vendidos totales', numero(t.vendidos_total), 'Excel ' + numero(t.vendidos_base) + ' + panel ' + numero(t.ventas_registradas)) +
+      kpi('Ventas registradas', numero(t.ventas_registradas), 'desde el admin') +
+      kpi('Ingresos estimados', clp(t.ingresos_total), 'base ' + clp(t.ingresos_base) + ' + panel ' + clp(t.ingresos_registrados)) +
+      kpi('Stock total', numero(t.stock_total), t.con_stock + ' publicados con ejemplares') +
+      kpi('Valor del inventario', clp(t.valor_inventario), 'al precio actual') +
+      kpi('Stock bajo', numero(t.stock_bajo), 'umbral: ' + d.umbral_stock_bajo + ' o menos') +
+      kpi('Agotados', numero(t.agotados), 'publicados sin ejemplares');
+
+    $('#chartMes').innerHTML = svgMeses(d.ventas_por_mes);
+    $('#chartCol').innerHTML = svgColecciones(d.por_coleccion);
+
+    var titulos = d.por_titulo.slice().sort(function (a, b) {
+      return b.vendidos - a.vendidos || a.titulo.localeCompare(b.titulo);
+    });
+    $('#tablaVentas').innerHTML = titulos.map(function (x) {
+      return '<tr>' +
+        '<td><button class="link" type="button" data-edit="' + esc(x.id) + '">' + esc(x.titulo) + '</button></td>' +
+        '<td>' + esc(COLECCIONES[x.coleccion] || x.coleccion) + '</td>' +
+        '<td class="num">' + numero(x.vendidos_base) + '</td>' +
+        '<td class="num">' + numero(x.ventas) + '</td>' +
+        '<td class="num"><strong>' + numero(x.vendidos) + '</strong></td>' +
+        '<td class="num">' + clp(x.ingresos) + '</td>' +
+        '<td class="num">' + numero(x.stock) + '</td>' +
+        '<td>' + (x.publicado ? '<span class="badge venta">Sí</span>' : '<span class="badge oculto">No</span>') + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#ventasVacio').hidden = titulos.length > 0;
+
+    $('#stockBajoNota').textContent = 'Umbral configurado: ' + d.umbral_stock_bajo + ' unidades o menos.';
+    $('#stockBajo').innerHTML = listaPanel(d.stock_bajo, function (x) {
+      return x.stock + ' en stock';
+    });
+    $('#agotados').innerHTML = listaPanel(d.agotados, function () { return 'agotado'; });
+
+    $('#movimientos').innerHTML = d.movimientos_recientes.length
+      ? '<ul class="mini-list">' + d.movimientos_recientes.map(function (m) {
+          var delta = m.delta > 0 ? '+' + m.delta : String(m.delta);
+          return '<li><span>' + esc(m.titulo) + ' · <strong>' + esc(m.motivo) + '</strong> ' +
+            '<span class="mini-delta">' + esc(delta) + '</span></span>' +
+            '<span class="mini-meta">' + esc(fechaCorta(m.creado_en)) + '</span></li>';
+        }).join('') + '</ul>'
+      : '<p class="empty">Sin movimientos todavía.</p>';
   }
 
   async function init() {
@@ -265,12 +500,33 @@
       state.filtros.estado = e.target.value;
       render();
     });
+    $('#dest').addEventListener('change', function (e) {
+      state.filtros.dest = e.target.checked;
+      render();
+    });
+
+    document.querySelectorAll('.view-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () { mostrarVista(tab.dataset.view); });
+    });
+    $('#refreshPanel').addEventListener('click', function () {
+      state.panel = null;
+      cargarPanel();
+    });
 
     $('#cuerpo').addEventListener('click', function (e) {
       var edit = e.target.closest('[data-edit]');
       if (edit) { abrirEdit(edit.dataset.edit); return; }
+      var star = e.target.closest('[data-destacar]');
+      if (star) { toggleDestacado(star.dataset.destacar); return; }
+      var venta = e.target.closest('[data-venta]');
+      if (venta) { registrarVenta(venta.dataset.venta); return; }
       var stock = e.target.closest('[data-stock]');
       if (stock) ajustarStock(stock.dataset.id, Number(stock.dataset.stock));
+    });
+
+    $('#viewPanel').addEventListener('click', function (e) {
+      var edit = e.target.closest('[data-edit]');
+      if (edit) abrirEdit(edit.dataset.edit);
     });
 
     $('#cuerpo').addEventListener('change', function (e) {

@@ -39,7 +39,7 @@ config.js           window.MAREA_PDF_BASE (base de los PDF)
 catalogo.json       Respaldo público si /api/catalogo no responde
 admin.html          Inventario privado (/admin)
 admin.css           Estilos del inventario
-admin.js            Login, tabla, edición, stock y filtros
+admin.js            Login, tabla, destacados, ventas y panel
 worker/index.js     Worker: assets, PDFs, contador y rutas
 worker/admin.js     API del catálogo y del inventario
 worker/inventario.js Durable Object con SQLite y siembra inicial
@@ -64,15 +64,19 @@ El Excel se usó **solo para la creación inicial**. No se vuelve a leer ni se
 modifica. `MAREA.ods` del PC queda intacto.
 
 `/api/catalogo` devuelve solo los títulos publicados. El sitio intenta esa API y,
-si falla, usa `catalogo.json` como respaldo estático.
+si falla, usa `catalogo.json` como respaldo estático. La cantidad exacta de
+ejemplares no se publica: solo `disponible` (`true`/`false`).
 
 Campos principales de un título:
 
 - `titulo`, `autor`, `coleccion` (`historia`, `praxis` u `otros`), `paginas`.
 - `sinopsis`, `archivo` (nombre del PDF o URL `http(s)`), `precio`.
-- `stock`: unidades disponibles. `0` se muestra como **Agotado**; el PDF sigue libre.
+- `disponible`: si hay ejemplares impresos. Sin stock se muestra como **Agotado**;
+  el PDF sigue libre. El número de unidades queda solo en el admin.
 - `impreso`: distingue una edición impresa agotada de un título **solo digital**.
 - `publicado`: si no está marcado, no aparece en el catálogo público.
+- `destacado`: lo marca la estrella del admin y el catálogo público lo usa para
+  mostrar la etiqueta «Destacado».
 
 ## Admin
 
@@ -82,20 +86,32 @@ cambia por una cookie `HttpOnly` firmada con HMAC-SHA256, válida por 8 horas.
 
 Desde el admin se puede:
 
-- buscar y filtrar por colección o estado;
+- buscar y filtrar por colección, estado o solo destacados;
+- marcar destacados con la estrella de la tabla (el catálogo público la usa);
 - editar título, autoría, colección, páginas, precio, stock, PDF, sinopsis y notas;
-- sumar o restar stock (queda un movimiento registrado, sin descuento automático);
+- sumar o restar stock (queda un movimiento registrado);
+- registrar una venta con el botón «Vender»: resta 1 del stock y anota un
+  movimiento con motivo `venta`;
 - publicar u ocultar títulos;
 - crear títulos nuevos;
 - exportar todo a CSV o JSON.
 
+La pestaña **Panel de ventas** resume, aparte de la tabla maestra:
+
+- vendidos totales (histórico del Excel + ventas anotadas), ingresos estimados,
+  stock total, valor del inventario, stock bajo y agotados;
+- ventas registradas por mes y por colección, con gráficas SVG;
+- ventas por título (base, ventas, total, ingresos y stock);
+- títulos con stock bajo o agotados y los últimos movimientos.
+
 El login tiene límite de 5 intentos cada 10 minutos por IP. La API privada exige
-sesión y valida el origen de las escrituras.
+sesión y valida el origen de las escrituras. El panel se sirve en
+`/api/admin/panel`.
 
 ## Pedidos
 
-El carrito acepta solo títulos impresos con stock. «Armar pedido» muestra el
-resumen y ofrece:
+El carrito acepta solo títulos impresos con stock, sin mostrar cuántas unidades
+quedan. «Armar pedido» muestra el resumen y ofrece:
 
 - **Enviar pedido por correo**: abre `mailto:contacto-marea@riseup.net` con el
   detalle, la entrega solo en Santiago y el pago fuera del sitio.

@@ -250,7 +250,7 @@ async function handleCatalogo(env) {
     archivo: r.archivo,
     enlace: null,
     precio: r.precio,
-    stock: r.stock,
+    disponible: r.stock > 0,
     impreso: !!r.impreso,
     destacado: !!r.destacado,
   }));
@@ -341,6 +341,39 @@ async function handleTitulos(request, env, url) {
     return json(fila, 201);
   }
 
+  const ventaMatch = url.pathname.match(/^\/api\/admin\/titulos\/([^/]+)\/venta$/);
+  if (ventaMatch && request.method === 'POST') {
+    if (!origenOk(request)) return error('Origen no permitido', 403);
+    const id = decodeURIComponent(ventaMatch[1]);
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return error('Solicitud inválida', 400);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return error('Solicitud inválida', 400);
+    }
+    const cantidad = entero(body.cantidad, 1, 1000, 1);
+    if (cantidad === null) return error('Cantidad inválida', 400);
+    const actual = await baseDe(env).prepare(
+      'SELECT stock FROM titulos WHERE id = ?',
+    ).bind(id).first();
+    if (!actual) return error('Título no encontrado', 404);
+    if (actual.stock < cantidad) return error('No hay stock suficiente', 400);
+    const nota = texto(body.nota, 200);
+    await baseDe(env).batch([
+      baseDe(env).prepare(
+        "UPDATE titulos SET stock = stock - ?, actualizado_en = datetime('now') WHERE id = ?",
+      ).bind(cantidad, id),
+      baseDe(env).prepare(
+        "INSERT INTO movimientos (titulo_id, delta, motivo, nota) VALUES (?, ?, 'venta', ?)",
+      ).bind(id, -cantidad, nota),
+    ]);
+    const fila = await baseDe(env).prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
+    return json(fila);
+  }
+
   const match = url.pathname.match(/^\/api\/admin\/titulos\/([^/]+)(\/stock)?$/);
   if (!match) return error('No encontrado', 404);
   const id = decodeURIComponent(match[1]);
@@ -351,6 +384,9 @@ async function handleTitulos(request, env, url) {
     try {
       body = await request.json();
     } catch {
+      return error('Solicitud inválida', 400);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return error('Solicitud inválida', 400);
     }
     const delta = Number(body.delta);
@@ -436,6 +472,152 @@ async function handleTitulos(request, env, url) {
   return error('Método no permitido', 405);
 }
 
+async function handlePanel(env) {
+  const db = baseDe(env);
+
+  const { results: filas } = await db.prepare(`
+    SELECT t.id, t.titulo, t.autor, t.coleccion, t.precio, t.stock,
+           t.impreso, t.publicado, t.destacado, t.vendidos_base,
+           COALESCE(SUM(CASE WHEN m.motivo = 'venta' THEN -m.delta ELSE 0 END), 0) AS ventas
+    FROM titulos t
+    LEFT JOIN movimientos m ON m.titulo_id = t.id
+    GROUP BY t.id
+    ORDER BY t.orden, t.titulo
+  `).all();
+
+  const umbralFila = await db.prepare(
+    "SELECT valor FROM config WHERE clave = 'umbral_stock_bajo'",
+  ).first();
+  const umbralNum = Number(umbralFila && umbralFila.valor);
+  const umbralStock = Number.isInteger(umbralNum) && umbralNum >= 0 ? umbralNum : 2;
+
+  const porTitulo = filas.map((r) => {
+    const precio = Number(r.precio) || 0;
+    const base = Number(r.vendidos_base) || 0;
+    const ventas = Math.max(0, Number(r.ventas) || 0);
+    const vendidos = base + ventas;
+    return {
+      id: r.id,
+      titulo: r.titulo,
+      autor: r.autor,
+      coleccion: r.coleccion,
+      precio,
+      stock: Number(r.stock) || 0,
+      impreso: !!r.impreso,
+      publicado: !!r.publicado,
+      destacado: !!r.destacado,
+      vendidos_base: base,
+      ventas,
+      vendidos,
+      ingresos: vendidos * precio,
+    };
+  });
+
+  const totales = {
+    titulos: porTitulo.length,
+    publicados: 0,
+    destacados: 0,
+    con_stock: 0,
+    agotados: 0,
+    stock_bajo: 0,
+    stock_total: 0,
+    valor_inventario: 0,
+    vendidos_base: 0,
+    ventas_registradas: 0,
+    vendidos_total: 0,
+    ingresos_base: 0,
+    ingresos_registrados: 0,
+    ingresos_total: 0,
+  };
+  const colecciones = {};
+  const stockBajo = [];
+  const agotados = [];
+
+  for (const t of porTitulo) {
+    if (t.publicado) totales.publicados += 1;
+    if (t.destacado) totales.destacados += 1;
+    if (t.stock > 0 && t.publicado) totales.con_stock += 1;
+    if (t.impreso && t.stock === 0 && t.publicado) {
+      totales.agotados += 1;
+      agotados.push(t);
+    }
+    if (t.impreso && t.stock > 0 && t.stock <= umbralStock && t.publicado) {
+      totales.stock_bajo += 1;
+      stockBajo.push(t);
+    }
+    totales.stock_total += t.stock;
+    totales.valor_inventario += t.stock * t.precio;
+    totales.vendidos_base += t.vendidos_base;
+    totales.ventas_registradas += t.ventas;
+    totales.vendidos_total += t.vendidos;
+    totales.ingresos_base += t.vendidos_base * t.precio;
+    totales.ingresos_registrados += t.ventas * t.precio;
+
+    if (!colecciones[t.coleccion]) {
+      colecciones[t.coleccion] = {
+        coleccion: t.coleccion, titulos: 0, vendidos_base: 0,
+        ventas_registradas: 0, vendidos_total: 0, stock_total: 0, ingresos: 0,
+      };
+    }
+    const c = colecciones[t.coleccion];
+    c.titulos += 1;
+    c.vendidos_base += t.vendidos_base;
+    c.ventas_registradas += t.ventas;
+    c.vendidos_total += t.vendidos;
+    c.stock_total += t.stock;
+    c.ingresos += t.ingresos;
+  }
+  totales.ingresos_total = totales.ingresos_base + totales.ingresos_registrados;
+
+  const { results: porMes } = await db.prepare(`
+    SELECT substr(creado_en, 1, 7) AS mes,
+           SUM(CASE WHEN delta < 0 THEN -delta ELSE 0 END) AS unidades,
+           COUNT(*) AS movimientos
+    FROM movimientos
+    WHERE motivo = 'venta'
+    GROUP BY mes
+    ORDER BY mes
+  `).all();
+
+  const { results: movimientos } = await db.prepare(`
+    SELECT m.id, m.titulo_id, m.delta, m.motivo, m.nota, m.creado_en, t.titulo
+    FROM movimientos m
+    JOIN titulos t ON t.id = m.titulo_id
+    ORDER BY m.id DESC
+    LIMIT 30
+  `).all();
+
+  const porColeccion = Object.values(colecciones).sort((a, b) =>
+    b.vendidos_total - a.vendidos_total || a.coleccion.localeCompare(b.coleccion));
+
+  stockBajo.sort((a, b) => a.stock - b.stock || a.titulo.localeCompare(b.titulo));
+  agotados.sort((a, b) => a.titulo.localeCompare(b.titulo));
+
+  return json({
+    generado_en: new Date().toISOString(),
+    umbral_stock_bajo: umbralStock,
+    totales,
+    por_titulo: porTitulo,
+    por_coleccion: porColeccion,
+    ventas_por_mes: porMes.map((r) => ({
+      mes: r.mes,
+      unidades: Number(r.unidades) || 0,
+      movimientos: Number(r.movimientos) || 0,
+    })),
+    stock_bajo: stockBajo,
+    agotados,
+    movimientos_recientes: movimientos.map((r) => ({
+      id: r.id,
+      titulo_id: r.titulo_id,
+      titulo: r.titulo,
+      delta: Number(r.delta) || 0,
+      motivo: r.motivo,
+      nota: r.nota,
+      creado_en: r.creado_en,
+    })),
+  });
+}
+
 async function handleExport(request, env, url) {
   const { results } = await baseDe(env).prepare(
     'SELECT * FROM titulos ORDER BY publicado DESC, orden, titulo',
@@ -483,6 +665,10 @@ export async function handleApi(request, env, url) {
   }
 
   if (!(await sesionValida(request, env))) return error('No autorizado', 401);
+
+  if (url.pathname === '/api/admin/panel' && request.method === 'GET') {
+    return handlePanel(env);
+  }
 
   if (url.pathname === '/api/admin/export.csv' || url.pathname === '/api/admin/export.json') {
     if (request.method !== 'GET') return error('Método no permitido', 405);

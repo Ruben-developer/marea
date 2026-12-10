@@ -5,13 +5,14 @@
 
    El catálogo vive en catalogo.json. Campos por ficha:
      id, titulo, autor, coleccion, paginas, sinopsis, portada,
-     archivo, enlace, precio, stock, destacado
+     archivo, enlace, precio, disponible, destacado
    - id:      opcional; si falta se genera del título (m-titulo)
    - archivo: nombre en el servidor de PDFs (se antepone MAREA_PDF_BASE)
    - enlace:  URL externa de respaldo (p. ej. Mega)
+   - disponible: si hay ejemplares impresos; el número exacto no se publica
    - Estados: sin PDF = Próximamente; con PDF y precio = en venta;
-     con PDF y sin precio = solo digital. El stock 0 deshabilita
-     el encargo pero mantiene la descarga.
+     con PDF y sin precio = solo digital. Sin stock se deshabilita
+     el encargo pero se mantiene la descarga.
    ========================================================= */
 (function () {
   'use strict';
@@ -21,6 +22,7 @@
   var MICROCOPY_DESCARGA = 'Copia, comparte, reimprime. Se reconoce la autoría, no su propiedad.';
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
+  var MAX_UNIDADES = 99;
   var CONTACTO = { correo: 'contacto-marea@riseup.net', sitio: 'marea.antarquia.cl' };
   var TITULOS = {
     inicio: 'Inicio',
@@ -106,6 +108,11 @@
     if (!p || !p.titulo) return null;
     var id = p.id ? String(p.id).trim() : 'm-' + slug(p.titulo);
     if (!id || id === 'm-') return null;
+    /* El catálogo público ya no publica cantidades: solo si hay ejemplares.
+       Se normaliza a 1/0 para conservar las comprobaciones internas. */
+    var disponible = typeof p.disponible === 'boolean'
+      ? p.disponible
+      : (num(p.stock) || 0) > 0;
     return {
       id: id,
       titulo: String(p.titulo),
@@ -117,7 +124,7 @@
       archivo: p.archivo || null,
       enlace: p.enlace || null,
       precio: num(p.precio),
-      stock: num(p.stock) || 0,
+      stock: disponible ? 1 : 0,
       impreso: p.impreso !== false,
       destacado: !!p.destacado
     };
@@ -257,7 +264,7 @@
       var raw = JSON.parse(lsGet(LS_CART) || '{}');
       Object.keys(raw).forEach(function (id) {
         var p = byId(id), n = Math.floor(Number(raw[id]));
-        if (p && hayDescarga(p) && p.precio != null && p.stock > 0 && n > 0) out[id] = Math.min(n, p.stock);
+        if (p && hayDescarga(p) && p.precio != null && p.stock > 0 && n > 0) out[id] = Math.min(n, MAX_UNIDADES);
       });
     } catch (e) { out = {}; }
     return out;
@@ -283,7 +290,7 @@
     var p = byId(id);
     if (!p || !hayDescarga(p) || p.precio == null || p.stock <= 0) return;
     var cur = cart[id] || 0;
-    if (cur >= p.stock) { toast('Ya tienes todo el stock disponible (' + p.stock + ')'); return; }
+    if (cur >= MAX_UNIDADES) { toast('Máximo ' + MAX_UNIDADES + ' unidades por título'); return; }
     cart[id] = cur + 1;
     saveCart();
     toast('«' + p.titulo + '» añadido al carrito');
@@ -293,7 +300,7 @@
     var p = byId(id);
     if (!p) return;
     if (q <= 0) delete cart[id];
-    else cart[id] = Math.min(q, p.stock);
+    else cart[id] = Math.min(q, MAX_UNIDADES);
     saveCart();
     renderCart();
   }
@@ -324,8 +331,8 @@
   }
 
   /* Tres estados: sin PDF (Próximamente), con edición impresa (en venta,
-     aunque no quede stock) y solo digital. El stock agotado se muestra
-     como «Agotado» y deshabilita solo el encargo. */
+     aunque no quede stock) y solo digital. Sin stock se muestra como
+     «Agotado» y deshabilita solo el encargo; nunca se publica la cantidad. */
   function estadoPublicacion(p) {
     if (!hayDescarga(p)) return 'proximamente';
     if (!p.impreso || !hayImpreso(p)) return 'digital';
@@ -341,7 +348,7 @@
     if (estado === 'proximamente') return 'Próximamente';
     if (estado === 'digital') return 'Solo digital';
     if (p.stock <= 0) return 'Agotado';
-    return 'Impreso ' + clp(p.precio) + ' · quedan ' + p.stock;
+    return 'Impreso ' + clp(p.precio);
   }
 
   function botonDescarga(p, clase) {
@@ -454,7 +461,7 @@
         '<div class="qty" role="group" aria-label="Cantidad de ' + esc(p.titulo) + '">' +
         '<button type="button" data-action="dec" data-id="' + esc(p.id) + '" aria-label="Quitar una unidad">−</button>' +
         '<output aria-live="polite">' + q + '</output>' +
-        '<button type="button" data-action="inc" data-id="' + esc(p.id) + '" aria-label="Añadir una unidad"' + (q >= p.stock ? ' disabled' : '') + '>+</button>' +
+        '<button type="button" data-action="inc" data-id="' + esc(p.id) + '" aria-label="Añadir una unidad">+</button>' +
         '</div>' +
         '<button class="linklike" type="button" data-action="remove" data-id="' + esc(p.id) + '" aria-label="Quitar ' + esc(p.titulo) + ' del carrito">Quitar</button>' +
         (hayDescarga(p) ? '<a class="linklike" href="' + esc(urlDescarga(p)) + '" data-action="download">o descarga el PDF libre</a>' : '') +
@@ -496,7 +503,7 @@
     if (p.paginas) datos += '<dt>Páginas</dt><dd>' + p.paginas + '</dd>';
     if (estado === 'venta') {
       datos += '<dt>Impreso</dt><dd>' +
-        (stock ? clp(p.precio) + ' · ' + p.stock + ' en stock' : 'Agotado · PDF libre') + '</dd>';
+        (stock ? clp(p.precio) : 'Agotado · PDF libre') + '</dd>';
     }
 
     $('#fichaBody').innerHTML =
