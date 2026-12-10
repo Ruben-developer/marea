@@ -11,15 +11,20 @@ compra del impreso.
 ## Stack
 
 HTML, CSS y JavaScript vanilla. Sin framework, sin CDNs y sin fuentes externas
-en tiempo de ejecución. Los datos viven en `catalogo.json`; las portadas en
-`covers/` y los PDFs en `pdfs/`.
+en tiempo de ejecución. El inventario vive en un Durable Object con SQLite
+(`worker/inventario.js`, sembrado desde `worker/seed.js`); `catalogo.json` queda
+como respaldo público y los PDFs en `pdfs/`. El admin está en `/admin`.
 
 ## Comandos
 
 ```bash
 node scripts/validar.mjs
 node --check app.js
-npx html-validate@9 index.html
+node --check admin.js
+node --check worker/index.js
+node --check worker/admin.js
+node --check worker/inventario.js
+npx html-validate@9 index.html admin.html
 node scripts/build.mjs
 npm run dev          # build + wrangler dev
 npm run deploy:beta  # beta

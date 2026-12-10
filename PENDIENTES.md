@@ -5,33 +5,28 @@ Sitio de la editorial libertaria Marea. Dominio final: `marea.antarquia.cl`.
 ## 0. Correo
 
 - [ ] Crear en Riseup el alias `contacto-marea@riseup.net` (entrega en
-      `antarquia@riseup.net`) y probar un pedido real.
+      `antarquia@riseup.net`) y probar un pedido real de punta a punta.
 
-## 1. Catálogo (estado real)
+## 1. Catálogo
 
-El inventario completo de `MAREA.xlsx` tiene **67 fichas** (29 Historia / 38
-Praxis). Por ahora `catalogo.json` tiene **21 fichas**, todas con PDF propio y
-en estado «solo digital»: los 21 cuadernillos revisados de `Textos Listos`.
-Las restantes se recuperan de la planilla o del historial de git.
+El inventario base salió de `MAREA.ods`: **38 títulos** (19 Historia, 17 Praxis
+y 2 Hackratas). Se publicaron los **21** que tenían `T=OK`; los otros **17**
+quedaron ocultos en el admin.
 
-Lo que falta verificar o completar:
-
-- [x] **Sinopsis**: escritas a partir de los resúmenes de la editorial
-      (`Textos Listos/Resumen`). *La Biblia, fuente de anarquía* se redactó
-      desde su propia introducción.
-- [ ] **Clasificación Historia/Praxis**: sigue las hojas de `MAREA.xlsx` y el
-      `Cerebro/colecciones.md`. Revisar una por una con la editorial.
-- [ ] **Año**: hoy va `null` en todas.
-- [ ] **Precio y stock**: todas quedaron sin precio y con stock 0. Cargarlos
-      cuando haya impresión disponible.
-- [ ] **Restaurar el catálogo completo**: si se retoma el inventario de 67, recuperar
-      las fichas desde `MAREA.xlsx` o el commit anterior a la reducción.
-- [ ] **Portadas reales**: las fichas usan portada SVG generada. Descargar las
-      portadas del WordPress viejo a `covers/` y rellenar `portada`.
+- [x] Importar los 38 títulos desde el Excel, sin modificarlo.
+- [x] Precio único de 1000 CLP para todos los impresos.
+- [x] Stock inicial desde la columna `Cantidad`; después se ajusta a mano.
+- [x] Separar `impreso` de `publicado` para distinguir «Solo digital», «Agotado»
+      y «Oculto».
+- [ ] **Sinopsis de los 17 ocultos**: escribirla antes de publicarlos.
+- [ ] **Clasificación de los ocultos**: revisar una por una con la editorial.
+- [ ] **Año**: hoy no se muestra en las fichas.
+- [ ] **Portadas reales**: las públicas usan portada SVG generada. Las ediciones
+      especiales con imagen se resolverán más adelante, probablemente en eventos.
 - [ ] **Títulos dudosos**: «Ai Ferri Corti» (¿es el título o una expresión?) y
       «Golpear donde duele y El buque de los necios» (¿dos textos en un cuadernillo?).
-- [ ] **«Contra los jueces»**: la planilla dice 180 páginas y $2.000; parece un libro,
-      no un cuadernillo. Confirmar.
+- [ ] **«Contra los jueces»**: la planilla dice 180 páginas y $2.000; parece un
+      libro, no un cuadernillo. Confirmar.
 
 ## 2. PDFs
 
@@ -41,7 +36,6 @@ contador privado de descargas los registra en `/api/descargas`.
 - [x] Definir dónde viven los PDFs (mismo sitio, `pdfs/`).
 - [x] Subirlos y rellenar `archivo` en cada ficha.
 - [ ] **Licencias**: confirmar la de cada texto antes de difundirlo fuera del sitio.
-- [ ] **Portadas reales**: hoy se genera una portada SVG por ficha.
 
 ## 3. Contenido del WordPress viejo
 
@@ -50,38 +44,38 @@ enlace de Mega (18 antiguas, 11 actuales, 2 hackratas). El WordPress se va a ret
 
 - [ ] Rescatar las 31 portadas y sus descripciones.
 - [ ] Verificar los enlaces de Mega (2016–2019; varios pueden estar caídos).
-- [ ] Cruzar esas 31 fichas con las 67 de la planilla y unificar duplicados.
+- [ ] Cruzar esas 31 fichas con las 38 del inventario y unificar duplicados.
 
 ## 4. Publicación
 
-- [x] Crear el repo público `marea` en GitHub (cuenta `Ruben-developer`).
-- [x] `git push -u origin main`.
-- [x] Activar Pages: `main` / `(root)`.
-- [x] URL provisional: https://ruben-developer.github.io/marea/
-- [ ] Registro DNS `marea` → `ruben-developer.github.io` en Cloudflare.
-- [ ] Renombrar `CNAME.pending` a `CNAME` y hacer push (hoy está fuera para que
-      funcione la URL de `github.io`).
-- [ ] En GitHub: Settings → Pages → Custom domain `marea.antarquia.cl` + «Enforce HTTPS».
+- [x] Migrar de GitHub Pages a Cloudflare Workers.
+- [x] Beta en `develop` → https://marea-beta.antarquia.cl/
+- [x] Admin propio en `/admin` sobre Durable Object con SQLite.
+- [x] Retirar Pages CMS y sus archivos de configuración.
+- [ ] Pasar el release de beta a producción (`main` → https://marea.antarquia.cl/).
+- [ ] Verificar en producción: catálogo de 21, precios 1000, stock, login y export.
+- [ ] Retirar el aviso del WordPress viejo y enlazar el catálogo desde
+      `porlaanarquia.antarquia.cl`.
 
 ## 5. Seguridad y CI
 
 - [x] Escapado del catálogo y validación de esquemas (`http(s)` o relativo).
-- [x] CSP en `index.html`; `.nojekyll` para servir `pdfs/` y `covers/`.
+- [x] CSP en `index.html` y en `/admin`.
+- [x] Cookie de sesión `HttpOnly`, `SameSite=Strict` y firma HMAC.
+- [x] Límite de intentos de login por IP.
+- [x] CI: catálogo, sintaxis de JS, HTML y gitleaks.
 - [x] `LICENSE`, `SECURITY.md`, `robots.txt`, `.editorconfig`, `.gitattributes`.
-- [ ] Subir `.github/workflows/ci.yml`: el token de `gh` no tiene scope `workflow`.
-      Ejecutar `gh auth refresh -s workflow` y luego `git push`.
+- [ ] Revisar que el token de Cloudflare tenga solo los permisos necesarios
+      (Workers Scripts; el deploy no necesita D1).
 
 ## 6. Decisiones de diseño
 
-- [x] **Estética definitiva: Xilografía** (4 nov 2026). Se eliminó el selector y
-      las estéticas Cuadernillo, Washi y Sello y tipos. Papel crudo, tinta negra
-      y bermellón, con colores planos (sin texturas ni degradados). Ver
-      [`ESTETICA.md`](ESTETICA.md).
+- [x] **Estética definitiva: Xilografía** (4 nov 2026). Papel crudo, tinta negra
+      y bermellón, con colores planos. Ver [`ESTETICA.md`](ESTETICA.md).
 - [x] Logo oficial `assets/sello-rojo.png` en cabecera, portada, pie y fichas.
 - [x] Marca visible `M.A.R.E.A.`, sin subtítulo.
 - [x] Manifiesto definitivo en Difusión y su introducción en Inicio.
-- [x] Se quitaron la barra de estado, el aviso del catálogo, las bandas de
-      «¡La propiedad es un robo!», la política de reproducción y los lemas.
+- [x] Pedido por correo, solo Santiago y pago fuera del sitio.
 - [ ] **Fuentes**: evaluar una Mincho self-hosteada y subseteada para titulares
       (la CSP prohíbe fuentes externas). Hoy todo va con pilas del sistema.
 - [ ] Revisar el contraste del bermellón en textos pequeños (hoy se usa solo en
@@ -89,6 +83,6 @@ enlace de Mega (18 antiguas, 11 actuales, 2 hackratas). El WordPress se va a ret
 
 ## 7. Después
 
-- [ ] Aviso en el WordPress viejo apuntando a `marea.antarquia.cl`.
-- [ ] Enlazar el catálogo desde `porlaanarquia.antarquia.cl`.
 - [ ] Revisar accesibilidad con teclado y lector de pantalla en tema claro y oscuro.
+- [ ] Evaluar Instagram como canal secundario; por ahora solo correo.
+- [ ] Documentar el respaldo del Durable Object (exportar CSV/JSON desde el admin).

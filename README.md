@@ -1,13 +1,23 @@
 # M.A.R.E.A. · Editorial Anarquista
 
-Sitio de la editorial libertaria M.A.R.E.A. Dos funciones: **descargar los PDF gratis** y
-**comprar los impresos** para sostener la imprenta. El acceso al texto nunca se paga.
+Sitio de la editorial libertaria M.A.R.E.A. Dos funciones: **descargar los PDF
+gratis** y **encargar los impresos** para sostener la imprenta. El acceso al
+texto nunca se paga.
 
-- **En línea**: https://ruben-developer.github.io/marea/
-- **Dominio final**: `marea.antarquia.cl` (pendiente de DNS; ver «Publicación»)
-- **Stack**: HTML + CSS + JavaScript vanilla. Sin build, sin dependencias, sin CDN.
-- **Contenido**: `catalogo.json` (2 fichas de muestra) · `pdfs/` (PDFs) · `assets/` (sello rojo y favicon)
-- **Contacto**: contacto-marea@riseup.net (alias de Riseup; crearlo antes de usarlo)
+- **Producción**: https://marea.antarquia.cl/
+- **Beta**: https://marea-beta.antarquia.cl/
+- **Stack**: HTML + CSS + JavaScript vanilla, Cloudflare Worker y un Durable
+  Object con SQLite. Sin frameworks, sin CDN.
+- **Contacto**: contacto-marea@riseup.net
+
+## Cómo funciona
+
+- Todos los impresos valen **1000 CLP**.
+- La entrega es **solo en Santiago** y se coordina por correo.
+- El pago se acuerda **fuera del sitio**. No hay pasarela ni campos de pago.
+- El pedido no se guarda en el servidor: el carrito vive en `localStorage` y
+  «Armar pedido» abre el correo con el resumen. También se puede copiar.
+- Los PDF se descargan libres, con o sin compra.
 
 ## Estética
 
@@ -22,61 +32,77 @@ tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 ## Estructura
 
 ```
-index.html      Todas las vistas + modales
-style.css       Tokens de Xilografía y componentes (colores planos)
-app.js          Router, catálogo, carrito, modales, portadas SVG en Xilografía
-config.js       window.MAREA_PDF_BASE (base del servidor de PDFs)
-catalogo.json   Las fichas
-covers/         Portadas subidas desde el CMS (hoy vacío: se generan en SVG)
-assets/         sello-rojo.png (logo), favicon.png y sello.png (histórico)
-pdfs/           PDFs servidos junto al sitio
-.pages.yml      Configuración de Pages CMS (formularios sobre catalogo.json)
-scripts/        validar.mjs, revisa el catálogo antes de publicar
-.nojekyll       Evita que Pages procese pdfs/ y covers/ con Jekyll
-.github/        CI (catálogo + HTML + gitleaks) y Dependabot
+index.html          Vistas públicas y modales
+style.css           Tokens de Xilografía y componentes
+app.js              Router, catálogo, carrito, modales y portadas SVG
+config.js           window.MAREA_PDF_BASE (base de los PDF)
+catalogo.json       Respaldo público si /api/catalogo no responde
+admin.html          Inventario privado (/admin)
+admin.css           Estilos del inventario
+admin.js            Login, tabla, edición, stock y filtros
+worker/index.js     Worker: assets, PDFs, contador y rutas
+worker/admin.js     API del catálogo y del inventario
+worker/inventario.js Durable Object con SQLite y siembra inicial
+worker/seed.js      Los 38 títulos importados de MAREA.ods
+pdfs/               PDFs servidos junto al sitio
+assets/             Sello rojo, favicon y tipografías de las portadas
+scripts/            build.mjs y validar.mjs
+.github/            CI y despliegues a Cloudflare Workers
 ```
 
-## Seguridad y CI
+## Catálogo e inventario
 
-- `enlace` debe ser `http(s)` y `archivo`/`portada` solo admiten ruta relativa o
-  `http(s)`: se rechazan `javascript:`, `data:` y otros esquemas, tanto en el
-  sitio (`app.js`) como en `scripts/validar.mjs`.
-- CSP en `index.html`: sin CDN, sin tipografías de terceros, sin peticiones
-  externas.
-- CI: `node scripts/validar.mjs`, `html-validate` y gitleaks en cada PR.
-- Cómo reportar un fallo: ver [`SECURITY.md`](SECURITY.md).
-- Licencia del código: MIT (ver [`LICENSE`](LICENSE)).
+La fuente de verdad es el Durable Object `Inventario`, con SQLite. Se siembra
+solo la primera vez con `worker/seed.js`:
 
-## Ficha del catálogo
+- **38 títulos** importados de `MAREA.ods` (hojas Historia, Praxis y Hackratas).
+- **21 publicados** (los que tenían `T=OK`), **17 ocultos** (posibles textos).
+- Precio único de **1000 CLP**.
+- Stock inicial tomado de la columna `Cantidad`; después se ajusta a mano.
 
-```json
-{
-  "id": "m-001",
-  "titulo": "Ai Ferri Corti",
-  "autor": "Anónimo",
-  "coleccion": "praxis",
-  "anio": null,
-  "paginas": 28,
-  "sinopsis": "",
-  "portada": null,
-  "archivo": null,
-  "enlace": null,
-  "precio": 500,
-  "stock": 3,
-  "destacado": true
-}
-```
+El Excel se usó **solo para la creación inicial**. No se vuelve a leer ni se
+modifica. `MAREA.ods` del PC queda intacto.
 
-- `coleccion`: `historia` o `praxis` (Historia y Praxis).
-- `portada`: ruta a una imagen. Si es `null` se dibuja una portada SVG generada
-  en Xilografía, así que nunca hay hueco roto.
-- `archivo`: nombre del PDF dentro de `MAREA_PDF_BASE`. Si empieza por `http`,
-  se usa tal cual.
-- `enlace`: URL externa de respaldo (Mega, etc.). Solo se usa si no hay `archivo`.
-- `precio`: precio del impreso en CLP. **`null` = solo digital**, sin edición impresa;
-  la ficha ofrece escribir a la editorial en vez de comprar.
-- `stock`: unidades disponibles. `0` = agotado (el PDF sigue libre).
-- Sin `archivo` ni `enlace` la ficha se muestra como «Próximamente».
+`/api/catalogo` devuelve solo los títulos publicados. El sitio intenta esa API y,
+si falla, usa `catalogo.json` como respaldo estático.
+
+Campos principales de un título:
+
+- `titulo`, `autor`, `coleccion` (`historia`, `praxis` u `otros`), `paginas`.
+- `sinopsis`, `archivo` (nombre del PDF o URL `http(s)`), `precio`.
+- `stock`: unidades disponibles. `0` se muestra como **Agotado**; el PDF sigue libre.
+- `impreso`: distingue una edición impresa agotada de un título **solo digital**.
+- `publicado`: si no está marcado, no aparece en el catálogo público.
+
+## Admin
+
+El inventario está en **`/admin`**. Se entra con la clave `ADMIN_TOKEN`, la misma
+del contador privado de descargas. La clave no se guarda en el navegador: se
+cambia por una cookie `HttpOnly` firmada con HMAC-SHA256, válida por 8 horas.
+
+Desde el admin se puede:
+
+- buscar y filtrar por colección o estado;
+- editar título, autoría, colección, páginas, precio, stock, PDF, sinopsis y notas;
+- sumar o restar stock (queda un movimiento registrado, sin descuento automático);
+- publicar u ocultar títulos;
+- crear títulos nuevos;
+- exportar todo a CSV o JSON.
+
+El login tiene límite de 5 intentos cada 10 minutos por IP. La API privada exige
+sesión y valida el origen de las escrituras.
+
+## Pedidos
+
+El carrito acepta solo títulos impresos con stock. «Armar pedido» muestra el
+resumen y ofrece:
+
+- **Enviar pedido por correo**: abre `mailto:contacto-marea@riseup.net` con el
+  detalle, la entrega solo en Santiago y el pago fuera del sitio.
+- **Copiar resumen**: deja el texto listo para pegar en cualquier cliente de correo.
+- **Vaciar carrito**.
+
+No hay backend de pedidos, ni pagos, ni datos personales guardados en el sitio.
 
 ## Descargas
 
@@ -87,18 +113,11 @@ scripts/        validar.mjs, revisa el catálogo antes de publicar
 3. `enlace` externo → tal cual.
 4. Nada → botón «Próximamente» deshabilitado.
 
-`MAREA_PDF_BASE` es relativo a propósito: los PDF se sirven desde `pdfs/` en el
-mismo sitio, en local y en `marea.antarquia.cl`. Si algún día se externalizan,
-basta cambiar la base por una URL absoluta en `config.js`.
-
 ## Contador privado de descargas
 
 Cada descarga completa de un PDF se cuenta en un Durable Object de Cloudflare,
-sin cookies, sin IPs y sin servicios de terceros. El contador empieza en cero
-en el primer despliegue y conserva el total entre despliegues. Guarda:
-
-- total histórico por archivo;
-- detalle diario (se consultan hasta 365 días).
+sin cookies, sin IPs y sin servicios de terceros. Guarda el total histórico por
+archivo y el detalle diario (hasta 365 días).
 
 No hay contador visible en el sitio. La consulta es un JSON privado en
 `/api/descargas`, protegido con un token Bearer (`ADMIN_TOKEN`). Sin token
@@ -117,9 +136,10 @@ npx wrangler secret put ADMIN_TOKEN --config wrangler.beta.jsonc
 npx wrangler secret put ADMIN_TOKEN --config wrangler.jsonc
 ```
 
-Para beta y producción se puede usar el mismo token o dos distintos. En GitHub
-Actions, el secreto `DESCARGAS_TOKEN` se carga como `ADMIN_TOKEN` en cada
-despliegue (ver `deploy-beta.yml` y `deploy-workers.yml`).
+En GitHub Actions, el secreto `DESCARGAS_TOKEN` se carga como `ADMIN_TOKEN` en
+cada despliegue (ver `deploy-beta.yml` y `deploy-workers.yml`). Ese mismo valor
+es la clave del admin.
+
 ### Consultar
 
 ```bash
@@ -141,57 +161,34 @@ Para beta, cambiar la base:
 MAREA_BASE=https://marea-beta.antarquia.cl scripts/descargas.sh
 ```
 
-### Qué cuenta y qué no
-
-- Cuenta: `GET` completos de un `.pdf` servido con estado 200.
-- No cuenta: `HEAD`, peticiones `Range` (visor de PDF, reanudaciones), errores
-  y bots conocidos.
-- Puede inflarse con descargas automatizadas que no se identifiquen como bot.
-- Al ser un contador de servidor, no distingue si la persona terminó de leer el
-  archivo: cuenta la entrega completa del PDF.
-
-## Carrito
-
-No hay backend ni pago en línea. «Armar pedido» genera un resumen y abre el cliente
-de correo con un `mailto:` a contacto-marea@riseup.net; el pedido se acuerda por correo.
-El carrito se guarda en `localStorage` y solo acepta títulos con impreso y stock.
-
 ## Desarrollo local
 
 ```bash
-python3 -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Abrir `http://localhost:8000`. El catálogo se carga con `fetch`, así que hay que
-servirlo por HTTP (`file://` lo bloquea).
+`npm run dev` construye `dist/` y levanta `wrangler dev`. El inventario local se
+guarda en `.wrangler/state` y se siembra solo la primera vez.
 
-## Añadir contenido
+Para el admin local, crear `.dev.vars` con el mismo formato de
+`.dev.vars.example`:
 
-La ficha se puede editar de dos maneras: con **Pages CMS** (formularios, sin
-tocar JSON) o a mano en `catalogo.json`.
+```
+ADMIN_TOKEN=una-clave-larga
+```
 
-Con Pages CMS:
+Abrir `http://localhost:8787/` y `http://localhost:8787/admin`.
 
-1. Entrar a `app.pagescms.org` y autorizar la GitHub App sobre
-   `Ruben-developer/marea` (una vez).
-2. Abrir **Catálogo** → **Add entry**, o editar una ficha existente.
-3. Las portadas se suben desde el campo «Portada» y quedan en `covers/`.
-4. Guardar: hace commit y el workflow despliega en Cloudflare Workers.
+Un servidor estático (`python3 -m http.server`) sigue sirviendo el catálogo
+público con el respaldo `catalogo.json`, pero no permite usar el admin.
 
-A mano:
-
-1. Copiar el PDF a `pdfs/` y escribir su nombre en `archivo`. Se sirve desde el
-   mismo sitio; no hay subdominio de descargas.
-2. Si hay portada real, copiarla a `covers/` y escribir la ruta en `portada`.
-3. Añadir o editar la ficha en `catalogo.json`.
-4. Validar antes de subir:
+Antes de publicar:
 
 ```bash
 node scripts/validar.mjs
+npx --yes html-validate@9 index.html admin.html
 ```
-
-El `id` es opcional: si falta, el sitio lo genera del título (`m-titulo`). Las
-fichas viejas conservan `m-001`…`m-067`.
 
 ## Publicación
 
@@ -214,15 +211,15 @@ npx wrangler deploy --config wrangler.jsonc       # producción
 npx wrangler deploy --config wrangler.beta.jsonc  # beta
 ```
 
-GitHub Pages quedó retirado: era hosting estático sin rewrites y obligaba a usar
-`#/...` en las URLs.
+El binding `INVENTARIO` se crea con la migración `v2` de `wrangler.jsonc` en el
+primer despliegue. Los datos persisten entre despliegues.
 
 ## Origen del catálogo
 
-Las 67 fichas originales salen de `MAREA.xlsx` (inventario real de la
-editorial). **Hoy `catalogo.json` conserva solo 2 fichas de muestra**
-(`m-001` y `m-067`, esta última con PDF); el resto sigue en la planilla y en el
-historial de git, en el commit anterior a la reducción. La clasificación
-Historia/Praxis es **provisional**: la planilla no trae ese campo y se asignó por
-tema. Faltan año, sinopsis y portadas reales; el precio y el stock también hay
-que verificarlos antes de publicar.
+Los 38 títulos salen de `MAREA.ods`, el inventario real de la editorial:
+
+- 19 en la hoja **Historia**, 17 en **Praxis** y 2 en **Hackratas**.
+- La columna `T=OK` definió los 21 publicados.
+- Los otros 17 quedaron ocultos, listos para publicar cuando el texto esté listo.
+- Las portadas siguen siendo SVG generadas; las ediciones especiales con imagen
+  se resolverán más adelante, probablemente en eventos y no en la web.

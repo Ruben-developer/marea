@@ -17,7 +17,7 @@
   'use strict';
 
   /* ---------- constantes ---------- */
-  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis' };
+  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', otros: 'Otros' };
   var MICROCOPY_DESCARGA = 'Copia, comparte, reimprime. Se reconoce la autoría, no su propiedad.';
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
@@ -27,6 +27,7 @@
     catalogo: 'Catálogo',
     historia: 'Colección Historia',
     praxis: 'Colección Praxis',
+    otros: 'Otros títulos',
     carrito: 'Carrito'
   };
 
@@ -109,7 +110,7 @@
       id: id,
       titulo: String(p.titulo),
       autor: p.autor ? String(p.autor) : 'Sin autoría',
-      coleccion: p.coleccion === 'historia' ? 'historia' : 'praxis',
+      coleccion: COLECCIONES[p.coleccion] ? p.coleccion : 'historia',
       paginas: num(p.paginas),
       sinopsis: p.sinopsis ? String(p.sinopsis).trim() : '',
       portada: rutaMedia(p.portada),
@@ -688,7 +689,7 @@
     // Ruta desconocida: se muestra el inicio y se corrige la URL.
     if (!ES_PAGES && n0 !== 'inicio' && !TITULOS[n0]) history.replaceState(null, '', hrefDe('inicio'));
 
-    if (name === 'historia' || name === 'praxis') { state.col = name; vista = 'catalogo'; }
+    if (name === 'historia' || name === 'praxis' || name === 'otros') { state.col = name; vista = 'catalogo'; }
     else if (name === 'catalogo') { state.col = 'todas'; }
 
     $$('dialog[open]').forEach(closeDialog);

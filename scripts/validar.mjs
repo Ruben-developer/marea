@@ -24,7 +24,7 @@ const texto = v => typeof v === 'string' && v.trim().length > 0;
 /* Un campo vacío llega como null o, si lo borra Pages CMS, como ausente:
    ambos significan lo mismo. */
 const numero = v => v === undefined || v === null || (typeof v === 'number' && Number.isFinite(v));
-const COLECCIONES = ['praxis', 'historia'];
+const COLECCIONES = ['praxis', 'historia', 'otros'];
 
 const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -39,7 +39,7 @@ catalogo.forEach((p, i) => {
 
   if (!texto(p.titulo)) errores.push(`${donde}: falta «titulo»`);
   if (!COLECCIONES.includes(p.coleccion)) {
-    errores.push(`${donde} ${nombre}: «coleccion» debe ser praxis o historia (tiene «${p.coleccion}»)`);
+    errores.push(`${donde} ${nombre}: «coleccion» debe ser praxis, historia u otros (tiene «${p.coleccion}»)`);
   }
 
   // id: el sitio lo genera del título si falta, así que solo se revisan duplicados
