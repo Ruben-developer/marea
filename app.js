@@ -422,7 +422,11 @@
   }
 
   function syncControls() {
-    $$('#segCol button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.col === state.col)); });
+    $$('#segCol [role="tab"]').forEach(function (b) {
+      var activo = b.dataset.col === state.col;
+      b.setAttribute('aria-selected', String(activo));
+      b.tabIndex = activo ? 0 : -1;
+    });
     if ($('#q')) $('#q').value = state.q;
     if ($('#h-catalogo')) $('#h-catalogo').textContent = state.col === 'todas' ? 'Catálogo' : 'Colección ' + COLECCIONES[state.col];
   }
@@ -611,15 +615,26 @@
         closeDialog($('#dlgCheckout')); toast('Carrito vaciado'); break;
       case 'close': closeDialog(t.closest('dialog')); break;
       case 'clearfilters':
-        state.q = ''; state.col = 'todas';
-        syncControls(); renderCatalog(); break;
+        state.q = '';
+        if ($('#q')) $('#q').value = '';
+        irA('catalogo'); break;
     }
   });
 
   if ($('#q')) $('#q').addEventListener('input', function (e) { state.q = e.target.value; renderCatalog(); });
   if ($('#segCol')) $('#segCol').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    state.col = b.dataset.col; syncControls(); renderCatalog();
+    var b = e.target.closest('[role="tab"]'); if (!b) return;
+    irA(b.dataset.col === 'todas' ? 'catalogo' : b.dataset.col);
+  });
+  if ($('#segCol')) $('#segCol').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = $$('#segCol [role="tab"]');
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    var siguiente = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    siguiente.focus();
+    siguiente.click();
   });
 
   /* ---------- tema ---------- */

@@ -78,16 +78,10 @@
             <input type="search" id="q" placeholder="título, autoría o tema" autocomplete="off">
           </div>
         </div>
-        <div class="ctl-row">
-          <fieldset class="field">
-            <legend>Colección</legend>
-            <div class="seg" id="segCol">
-              <button type="button" data-col="todas" aria-pressed="true">Todas</button>
-              <button type="button" data-col="historia" aria-pressed="false">Historia</button>
-              <button type="button" data-col="praxis" aria-pressed="false">Praxis</button>
-              <button type="button" data-col="otros" aria-pressed="false">Otros</button>
-            </div>
-          </fieldset>
+        <div class="tabs" id="segCol" role="tablist" aria-label="Colecciones">
+          <button type="button" role="tab" data-col="todas" aria-selected="true">Todas</button>
+          <button type="button" role="tab" data-col="historia" aria-selected="false" tabindex="-1">Historia</button>
+          <button type="button" role="tab" data-col="praxis" aria-selected="false" tabindex="-1">Praxis</button>
         </div>
       </div>
 
@@ -139,6 +133,6 @@
 </noscript>
 
 <script src="config.js?v=20261113f"></script>
-<script src="app.js?v=20261210d"></script>
+<script src="app.js?v=20261210e"></script>
 </body>
 </html>
