@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario · M.A.R.E.A.</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e9e1cd">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/admin.css?v=20261210a">
+</head>
+<body>
+<main class="wrap">
+  <section id="loginView" class="login" hidden>
+    <div class="login-card">
+      <p class="eyebrow">M.A.R.E.A. · Editorial Anarquista</p>
+      <h1>Inventario</h1>
+      <p class="muted">Entra con la clave de administración.</p>
+      <form id="loginForm">
+        <label for="password">Clave</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+        <button class="btn btn-solid" type="submit">Entrar</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="appView" hidden>
+    <header class="top">
+      <div>
+        <p class="eyebrow">M.A.R.E.A. · Editorial Anarquista</p>
+        <h1>Inventario</h1>
+        <p class="muted" id="resumen"></p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-solid" id="newBtn" type="button">Nuevo título</button>
+        <a class="btn" href="/api/admin/export.csv">Exportar CSV</a>
+        <a class="btn" href="/api/admin/export.json">Exportar JSON</a>
+        <button class="btn" id="logoutBtn" type="button">Salir</button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <label class="sr-only" for="q">Buscar</label>
+      <input id="q" type="search" placeholder="Buscar título o autor…" autocomplete="off">
+      <label class="sr-only" for="col">Colección</label>
+      <select id="col">
+        <option value="">Todas las colecciones</option>
+        <option value="historia">Historia</option>
+        <option value="praxis">Praxis</option>
+        <option value="otros">Otros</option>
+      </select>
+      <label class="sr-only" for="estado">Estado</label>
+      <select id="estado">
+        <option value="">Todos los estados</option>
+        <option value="venta">En venta</option>
+        <option value="agotado">Agotado</option>
+        <option value="digital">Solo digital</option>
+        <option value="oculto">Oculto</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Estado</th>
+            <th scope="col">Título</th>
+            <th scope="col">Colección</th>
+            <th scope="col" class="num">Págs.</th>
+            <th scope="col" class="num">Precio</th>
+            <th scope="col" class="num">Stock</th>
+            <th scope="col" class="num">Vendidos</th>
+            <th scope="col">Web</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo"></tbody>
+      </table>
+      <p id="vacio" class="empty" hidden>No hay títulos con esos filtros.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="editDlg">
+  <form id="editForm" class="edit-form">
+    <header class="dlg-head">
+      <h2 id="editTitle">Editar título</h2>
+      <button class="icon" type="button" id="cancelEdit" aria-label="Cerrar">×</button>
+    </header>
+    <div class="grid">
+      <label class="span-2">Título
+        <input name="titulo" required maxlength="200">
+      </label>
+      <label>Autor
+        <input name="autor" maxlength="200">
+      </label>
+      <label>Colección
+        <select name="coleccion">
+          <option value="historia">Historia</option>
+          <option value="praxis">Praxis</option>
+          <option value="otros">Otros</option>
+        </select>
+      </label>
+      <label>Páginas
+        <input name="paginas" type="number" min="0" max="5000" step="1">
+      </label>
+      <label>Precio (CLP)
+        <input name="precio" type="number" min="0" max="1000000" step="1">
+      </label>
+      <label>Stock
+        <input name="stock" type="number" min="0" max="100000" step="1">
+      </label>
+      <label>Vendidos (Excel)
+        <input name="vendidos_base" type="number" min="0" max="100000" step="1">
+      </label>
+      <label>Orden
+        <input name="orden" type="number" min="0" max="100000" step="1">
+      </label>
+      <label class="span-2">Archivo PDF
+        <input name="archivo" maxlength="240" placeholder="nombre-del-archivo.pdf">
+      </label>
+      <label class="span-2">Sinopsis
+        <textarea name="sinopsis" rows="4" maxlength="20000"></textarea>
+      </label>
+      <label class="span-2">Notas internas
+        <textarea name="notas" rows="2" maxlength="2000"></textarea>
+      </label>
+      <label class="check"><input name="impreso" type="checkbox"> Impreso</label>
+      <label class="check"><input name="publicado" type="checkbox"> Publicado</label>
+      <label class="check"><input name="destacado" type="checkbox"> Destacado</label>
+    </div>
+    <footer class="dlg-foot">
+      <p id="editError" class="error" role="alert"></p>
+      <button class="btn btn-solid" type="submit">Guardar</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/admin.js?v=20261210a"></script>
+</body>
+</html>

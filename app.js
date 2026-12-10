@@ -74,6 +74,7 @@
   var cargado = false;
   var state = { q: '', col: 'todas' };
   var cart = {};
+  var ultimoResumen = '';
   var ultimoFoco = null;
   var toastT = null;
 
@@ -120,14 +121,25 @@
     };
   }
 
-  function cargarCatalogo() {
-    return fetch('catalogo.json', { cache: 'no-cache' })
+  function pedirCatalogo(url) {
+    return fetch(url, { cache: 'no-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (data) {
-        if (!Array.isArray(data)) throw new Error('catalogo.json no es una lista');
+        if (!Array.isArray(data)) throw new Error('el catálogo no es una lista');
+        return data;
+      });
+  }
+
+  function cargarCatalogo() {
+    /* En producción manda la base D1; si el Worker o /api/catalogo no están
+       disponibles (por ejemplo, un servidor estático local), se usa el
+       catalogo.json del repositorio como respaldo. */
+    return pedirCatalogo('api/catalogo')
+      .catch(function () { return pedirCatalogo('catalogo.json'); })
+      .then(function (data) {
         PUBLICACIONES = data.map(normalizar).filter(Boolean);
         cargado = true;
       });
@@ -497,6 +509,28 @@
     openDialog($('#dlgFicha'));
   }
 
+  function copiarTexto(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(texto);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject(new Error('No se pudo copiar'));
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
   function openCheckout() {
     var items = cartItems();
     if (!items.length) return;
@@ -506,8 +540,14 @@
     });
     var cuerpo = ['Hola:', '', 'Quiero encargar estos impresos de M.A.R.E.A.:', '']
       .concat(lineas)
-      .concat(['', 'Subtotal: ' + clp(cartTotal()), '', 'Mi nombre:', 'Dirección o punto de entrega:', 'Comuna / ciudad:', '', 'Gracias.'])
+      .concat([
+        '', 'Subtotal: ' + clp(cartTotal()), '',
+        'Entrega: solo en Santiago, a coordinar por correo.',
+        'Pago: se acuerda fuera del sitio, al confirmar el pedido.', '',
+        'Mi nombre:', 'Correo de contacto:', 'Comuna o punto de entrega:', '', 'Gracias.'
+      ])
       .join('\n');
+    ultimoResumen = cuerpo;
     var mailto = 'mailto:' + CONTACTO.correo +
       '?subject=' + encodeURIComponent('Pedido de impresos · M.A.R.E.A.') +
       '&body=' + encodeURIComponent(cuerpo);
@@ -520,6 +560,8 @@
       '<div class="block libre" role="note"><h3>Cómo funciona</h3>' +
       '<p class="note" style="margin:0;font-size:.95rem">No hay pago en línea ni datos guardados en el sitio. ' +
       'El resumen se envía por correo y la editorial acuerda contigo el pago y la entrega.</p></div>' +
+      '<p class="note" style="margin-top:12px"><strong>Entrega solo en Santiago</strong>, coordinada por correo. ' +
+      'El pago se acuerda fuera del sitio.</p>' +
       '<ul style="list-style:none;padding:0;margin:18px 0">' +
       items.map(function (it) {
         return '<li style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)">' +
@@ -530,6 +572,7 @@
       '<p class="note">Gracias por sostener la imprenta. Los PDF siguen libres, hayas comprado o no.</p>' +
       '<div class="cta-row" style="margin-top:14px">' +
       '<a class="btn btn-solid" href="' + esc(mailto) + '">Enviar pedido por correo</a>' +
+      '<button class="btn" type="button" data-action="copy">Copiar resumen</button>' +
       '<button class="btn" type="button" data-action="clear">Vaciar carrito</button>' +
       '</div>';
 
@@ -555,6 +598,11 @@
       case 'dec': setQty(id, (cart[id] || 0) - 1); break;
       case 'remove': setQty(id, 0); break;
       case 'checkout': openCheckout(); break;
+      case 'copy':
+        copiarTexto(ultimoResumen)
+          .then(function () { toast('Resumen copiado. Pégalo en tu correo.'); })
+          .catch(function () { toast('No se pudo copiar. Selecciona el texto y cópialo a mano.'); });
+        break;
       case 'clear':
         cart = {}; saveCart(); renderCart();
         closeDialog($('#dlgCheckout')); toast('Carrito vaciado'); break;

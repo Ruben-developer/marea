@@ -12,6 +12,8 @@
  * un token Bearer (secreto ADMIN_TOKEN) y no se enlaza desde el sitio.
  */
 
+import { handleAdminPage, handleApi } from './admin.js';
+
 const PDF_PREFIX = '/pdfs/';
 const STATS_PATH = '/api/descargas';
 const MAX_FILE = 240;
@@ -194,6 +196,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === STATS_PATH) return handleStats(request, env);
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      return handleAdminPage(request, env);
+    }
+    if (url.pathname === '/api/catalogo' || url.pathname.startsWith('/api/admin/')) {
+      return handleApi(request, env, url);
+    }
     if (url.pathname.startsWith('/api/')) return json({ error: 'no encontrado' }, 404);
     if (url.pathname.startsWith(PDF_PREFIX)) return handlePdf(request, env);
     return env.ASSETS.fetch(request);

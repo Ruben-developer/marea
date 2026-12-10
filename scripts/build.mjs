@@ -8,6 +8,9 @@ const root = process.cwd();
 const dist = path.join(root, 'dist');
 const entries = [
   'index.html',
+  'admin.html',
+  'admin.css',
+  'admin.js',
   'app.js',
   'style.css',
   'config.js',
