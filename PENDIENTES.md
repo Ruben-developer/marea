@@ -55,9 +55,9 @@ enlace de Mega (18 antiguas, 11 actuales, 2 hackratas). El WordPress se va a ret
 - [x] Beta en `develop` → https://marea-beta.antarquia.cl/
 - [x] Admin propio en `/admin` sobre Durable Object con SQLite.
 - [x] Retirar Pages CMS y sus archivos de configuración.
-- [ ] Pasar el release de beta a producción (`main` → https://marea.antarquia.cl/).
-- [ ] Verificar en producción: catálogo de 21, precios 1000, stock oculto,
-      login, panel de ventas y export.
+- [x] Pasar el release de beta a producción (`main` → https://marea.antarquia.cl/).
+- [x] Verificar en producción: catálogo de 21, precios 1000, stock oculto,
+      login, panel de ventas y export (10 dic 2026).
 - [ ] Retirar el aviso del WordPress viejo y enlazar el catálogo desde
       `porlaanarquia.antarquia.cl`.
 
