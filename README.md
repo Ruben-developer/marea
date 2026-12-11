@@ -59,6 +59,8 @@ solo la primera vez con `worker/seed.js`:
 - **21 publicados** (los que tenían `T=OK`), **17 ocultos** (posibles textos).
 - Precio único de **1000 CLP**.
 - Stock inicial tomado de la columna `Cantidad`; después se ajusta a mano.
+- Las ventas antiguas de los dos títulos de Hackratas se dejaron en **0** y no
+  cuentan en el panel.
 
 El Excel se usó **solo para la creación inicial**. No se vuelve a leer ni se
 modifica. `MAREA.ods` del PC queda intacto.

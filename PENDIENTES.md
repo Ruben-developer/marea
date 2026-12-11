@@ -19,6 +19,8 @@ quedaron ocultos en el admin.
 - [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
 - [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
 - [x] Registrar ventas desde el admin y panel de ventas e inventario con gráficas.
+- [x] Dejar en 0 las ventas antiguas de Hackratas; no cuentan en el panel.
+- [x] Editar «Base» y el precio directamente en la tabla, sin abrir la ficha.
 - [x] Separar `impreso` de `publicado` para distinguir «Solo digital», «Agotado»
       y «Oculto».
 - [ ] **Sinopsis de los 17 ocultos**: escribirla antes de publicarlos.

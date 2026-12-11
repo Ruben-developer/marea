@@ -664,8 +664,8 @@ export const SEED = [
     "publicado": 0,
     "destacado": 0,
     "orden": 115,
-    "vendidos_base": 9,
-    "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK)."
+    "vendidos_base": 0,
+    "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK). Ventas antiguas no contadas."
   },
   {
     "id": "m-104",
@@ -682,7 +682,7 @@ export const SEED = [
     "publicado": 0,
     "destacado": 0,
     "orden": 116,
-    "vendidos_base": 5,
-    "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK)."
+    "vendidos_base": 0,
+    "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK). Ventas antiguas no contadas."
   }
 ];

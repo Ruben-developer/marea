@@ -119,13 +119,16 @@
         '<span>' + t.stock + '</span>' +
         '<button class="step" type="button" data-stock="1" data-id="' + esc(t.id) + '" aria-label="Sumar stock">+</button>' +
       '</div></td>' +
-      '<td class="num">' + t.vendidos_base + '</td>' +
+      '<td class="num"><input class="mini" type="number" min="0" max="100000" step="1" ' +
+        'value="' + esc(t.vendidos_base) + '" data-field="vendidos_base" data-id="' + esc(t.id) + '" ' +
+        'aria-label="Vendidos base de ' + esc(t.titulo) + '"></td>' +
       '<td><label class="switch"><input type="checkbox" data-field="publicado" data-id="' + esc(t.id) + '" ' +
         (t.publicado ? 'checked ' : '') + 'aria-label="Publicado en la web"><span></span></label></td>' +
-      '<td class="row-actions">' +
+      '<td class="row-actions actions-col">' +
         '<button class="btn btn-small" type="button" data-edit="' + esc(t.id) + '">Editar</button>' +
         '<button class="btn btn-small btn-venta" type="button" data-venta="' + esc(t.id) + '"' +
-          (t.stock > 0 ? '' : ' disabled') + ' aria-label="Registrar venta de ' + esc(t.titulo) + '">Vender</button>' +
+          (t.stock > 0 ? '' : ' disabled title="Sin stock"') +
+          ' aria-label="Registrar venta de ' + esc(t.titulo) + '">Vender</button>' +
       '</td>' +
     '</tr>';
   }
@@ -532,6 +535,13 @@
     $('#cuerpo').addEventListener('change', function (e) {
       var el = e.target.closest('[data-field]');
       if (el) guardarCampo(el);
+    });
+
+    $('#cuerpo').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.matches('[data-field]') && e.target.type !== 'checkbox') {
+        e.preventDefault();
+        e.target.blur();
+      }
     });
 
     init();
