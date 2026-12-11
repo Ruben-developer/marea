@@ -78,8 +78,8 @@ a{color:inherit}
 .btn-solid{background:var(--ink);color:var(--bg)}
 .btn-solid:hover{background:var(--acento);border-color:var(--acento);color:var(--on-acento)}
 .btn-small{min-height:30px;padding:.25em .7em;font-size:.62rem}
-.btn-venta{border-color:var(--acento);color:var(--acento)}
-.btn-venta:hover{background:var(--acento);border-color:var(--acento);color:var(--on-acento)}
+.btn-icon{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}
+.btn-icon svg{display:block}
 .btn:disabled{cursor:not-allowed;opacity:.45}
 .btn:disabled:hover{background:var(--bg2);color:var(--ink)}
 .icon{border:0;background:transparent;font-size:1.6rem;line-height:1;
@@ -123,13 +123,13 @@ td .link:hover{color:var(--acento);text-decoration:underline}
 .star:hover{color:var(--acento)}
 .star.on{color:var(--acento)}
 .star:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.row-actions{display:flex;gap:6px;white-space:nowrap;justify-content:flex-end}
+.row-actions{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 #tabla{min-width:1020px}
-#tabla .actions-col{position:sticky;right:0;z-index:2;text-align:right;
-  background:var(--bg2);box-shadow:-1px 0 0 var(--line)}
+#tabla .actions-col{position:sticky;right:0;z-index:2;width:58px;padding:4px 8px;
+  text-align:center;vertical-align:middle;background:var(--bg2);
+  box-shadow:-1px 0 0 var(--line)}
 #tabla thead .actions-col{z-index:3;background:var(--ink)}
 #tabla tbody tr:hover .actions-col{background:#efe7d4}
-#tabla .row-actions .btn{min-width:68px}
 .stock{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .stock span{min-width:22px;text-align:center}
 .step{width:26px;height:26px;border:1px solid var(--line);background:var(--bg);

@@ -5,6 +5,10 @@
   var $ = function (sel) { return document.querySelector(sel); };
   var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', otros: 'Otros' };
   var ETIQUETA = { venta: 'En venta', agotado: 'Agotado', digital: 'Solo digital', oculto: 'Oculto' };
+  var ICON_EDIT = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" ' +
+    'focusable="false" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var state = {
     titulos: [],
     editando: null,
@@ -124,12 +128,10 @@
         'aria-label="Vendidos base de ' + esc(t.titulo) + '"></td>' +
       '<td><label class="switch"><input type="checkbox" data-field="publicado" data-id="' + esc(t.id) + '" ' +
         (t.publicado ? 'checked ' : '') + 'aria-label="Publicado en la web"><span></span></label></td>' +
-      '<td class="row-actions actions-col">' +
-        '<button class="btn btn-small" type="button" data-edit="' + esc(t.id) + '">Editar</button>' +
-        '<button class="btn btn-small btn-venta" type="button" data-venta="' + esc(t.id) + '"' +
-          (t.stock > 0 ? '' : ' disabled title="Sin stock"') +
-          ' aria-label="Registrar venta de ' + esc(t.titulo) + '">Vender</button>' +
-      '</td>' +
+      '<td class="actions-col"><div class="row-actions">' +
+        '<button class="btn btn-small btn-icon" type="button" data-edit="' + esc(t.id) + '" ' +
+          'title="Editar título" aria-label="Editar ' + esc(t.titulo) + '">' + ICON_EDIT + '</button>' +
+      '</div></td>' +
     '</tr>';
   }
 
@@ -284,23 +286,6 @@
       reemplazarTitulo(actualizado);
       render();
       toast(actualizado.destacado ? 'Marcado como destacado' : 'Quitado de destacados');
-      invalidarPanel();
-    } catch (err) {
-      toast(err.message, true);
-    }
-  }
-
-  async function registrarVenta(id) {
-    var t = state.titulos.filter(function (x) { return x.id === id; })[0];
-    if (!t || t.stock <= 0) return;
-    if (!window.confirm('¿Registrar una venta de «' + t.titulo + '»? Se restará 1 del stock.')) return;
-    try {
-      var actualizado = await api('/api/admin/titulos/' + encodeURIComponent(id) + '/venta', {
-        method: 'POST', body: JSON.stringify({ cantidad: 1, nota: 'venta anotada en el admin' })
-      });
-      reemplazarTitulo(actualizado);
-      render();
-      toast('Venta registrada');
       invalidarPanel();
     } catch (err) {
       toast(err.message, true);
@@ -521,8 +506,6 @@
       if (edit) { abrirEdit(edit.dataset.edit); return; }
       var star = e.target.closest('[data-destacar]');
       if (star) { toggleDestacado(star.dataset.destacar); return; }
-      var venta = e.target.closest('[data-venta]');
-      if (venta) { registrarVenta(venta.dataset.venta); return; }
       var stock = e.target.closest('[data-stock]');
       if (stock) ajustarStock(stock.dataset.id, Number(stock.dataset.stock));
     });

@@ -91,9 +91,8 @@ Desde el admin se puede:
 - buscar y filtrar por colección, estado o solo destacados;
 - marcar destacados con la estrella de la tabla (el catálogo público la usa);
 - editar título, autoría, colección, páginas, precio, stock, PDF, sinopsis y notas;
+- ajustar el precio y la base de vendidos directamente en la tabla;
 - sumar o restar stock (queda un movimiento registrado);
-- registrar una venta con el botón «Vender»: resta 1 del stock y anota un
-  movimiento con motivo `venta`;
 - publicar u ocultar títulos;
 - crear títulos nuevos;
 - exportar todo a CSV o JSON.
