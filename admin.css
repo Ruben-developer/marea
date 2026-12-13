@@ -126,8 +126,7 @@ td .link:hover{color:var(--acento);text-decoration:underline}
 .row-actions{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 #tabla{min-width:1020px}
 #tabla .actions-col{position:sticky;right:0;z-index:2;width:58px;padding:4px 8px;
-  text-align:center;vertical-align:middle;background:var(--bg2);
-  box-shadow:-1px 0 0 var(--line)}
+  text-align:center;vertical-align:middle;background:var(--bg2)}
 #tabla thead .actions-col{z-index:3;background:var(--ink)}
 #tabla tbody tr:hover .actions-col{background:#efe7d4}
 .stock{display:flex;align-items:center;justify-content:flex-end;gap:4px}
@@ -220,6 +219,10 @@ dialog::backdrop{background:rgba(23,21,15,.55)}
 .mini-list .link{font-size:.85rem}
 .mini-meta{font-family:var(--mono);font-size:.68rem;color:var(--ink2);white-space:nowrap}
 .mini-delta{font-family:var(--mono);color:var(--acento)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:12px;flex-wrap:wrap}
+.pager-info{font-family:var(--mono);font-size:.68rem;color:var(--ink2);
+  letter-spacing:.06em;text-transform:uppercase}
 
 /* ---------- aviso ---------- */
 #toast{

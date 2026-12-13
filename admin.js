@@ -14,6 +14,7 @@
     editando: null,
     vista: 'inventario',
     panel: null,
+    movPagina: 0,
     filtros: { q: '', col: '', estado: '', dest: false }
   };
   var toastTimer = null;
@@ -391,6 +392,41 @@
     }).join('') + '</ul>';
   }
 
+  function renderMovimientos() {
+    var d = state.panel;
+    if (!d) return;
+    var todos = d.movimientos_recientes;
+    if (!todos.length) {
+      $('#movimientos').innerHTML = '<p class="empty">Sin movimientos todavía.</p>';
+      return;
+    }
+    var porPagina = 10;
+    var paginas = Math.ceil(todos.length / porPagina);
+    if (state.movPagina >= paginas) state.movPagina = paginas - 1;
+    if (state.movPagina < 0) state.movPagina = 0;
+    var inicio = state.movPagina * porPagina;
+    var pagina = todos.slice(inicio, inicio + porPagina);
+    var fin = inicio + pagina.length;
+
+    var html = '<ul class="mini-list">' + pagina.map(function (m) {
+      var delta = m.delta > 0 ? '+' + m.delta : String(m.delta);
+      return '<li><span>' + esc(m.titulo) + ' · <strong>' + esc(m.motivo) + '</strong> ' +
+        '<span class="mini-delta">' + esc(delta) + '</span></span>' +
+        '<span class="mini-meta">' + esc(fechaCorta(m.creado_en)) + '</span></li>';
+    }).join('') + '</ul>';
+
+    if (paginas > 1) {
+      html += '<div class="pager">' +
+        '<button class="btn btn-small" type="button" data-mov-page="' + (state.movPagina - 1) + '"' +
+          (state.movPagina === 0 ? ' disabled' : '') + '>← Anterior</button>' +
+        '<span class="pager-info">' + (inicio + 1) + '–' + fin + ' de ' + todos.length + '</span>' +
+        '<button class="btn btn-small" type="button" data-mov-page="' + (state.movPagina + 1) + '"' +
+          (state.movPagina >= paginas - 1 ? ' disabled' : '') + '>Siguiente →</button>' +
+        '</div>';
+    }
+    $('#movimientos').innerHTML = html;
+  }
+
   function renderPanel() {
     var d = state.panel;
     if (!d) return;
@@ -433,14 +469,7 @@
     });
     $('#agotados').innerHTML = listaPanel(d.agotados, function () { return 'agotado'; });
 
-    $('#movimientos').innerHTML = d.movimientos_recientes.length
-      ? '<ul class="mini-list">' + d.movimientos_recientes.map(function (m) {
-          var delta = m.delta > 0 ? '+' + m.delta : String(m.delta);
-          return '<li><span>' + esc(m.titulo) + ' · <strong>' + esc(m.motivo) + '</strong> ' +
-            '<span class="mini-delta">' + esc(delta) + '</span></span>' +
-            '<span class="mini-meta">' + esc(fechaCorta(m.creado_en)) + '</span></li>';
-        }).join('') + '</ul>'
-      : '<p class="empty">Sin movimientos todavía.</p>';
+    renderMovimientos();
   }
 
   async function init() {
@@ -498,7 +527,15 @@
     });
     $('#refreshPanel').addEventListener('click', function () {
       state.panel = null;
+      state.movPagina = 0;
       cargarPanel();
+    });
+
+    $('#movimientos').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-mov-page]');
+      if (!btn || btn.disabled) return;
+      state.movPagina = Number(btn.dataset.movPage) || 0;
+      renderMovimientos();
     });
 
     $('#cuerpo').addEventListener('click', function (e) {

@@ -103,7 +103,8 @@ La pestaña **Panel de ventas** resume, aparte de la tabla maestra:
   stock total, valor del inventario, stock bajo y agotados;
 - ventas registradas por mes y por colección, con gráficas SVG;
 - ventas por título (base, ventas, total, ingresos y stock);
-- títulos con stock bajo o agotados y los últimos movimientos.
+- títulos con stock bajo o agotados y los últimos movimientos, paginados de 10
+  en 10;
 
 El login tiene límite de 5 intentos cada 10 minutos por IP. La API privada exige
 sesión y valida el origen de las escrituras. El panel se sirve en
