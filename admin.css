@@ -123,8 +123,13 @@ td .link:hover{color:var(--acento);text-decoration:underline}
 .star:hover{color:var(--acento)}
 .star.on{color:var(--acento)}
 .star:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.tri{border:0;background:transparent;padding:0 2px;font-size:1.15rem;line-height:1;
+  color:var(--line);cursor:pointer}
+.tri:hover{color:var(--acento)}
+.tri.on{color:var(--acento)}
+.tri:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .row-actions{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-#tabla{min-width:1020px}
+#tabla{min-width:1100px}
 #tabla .actions-col{position:sticky;right:0;z-index:2;width:58px;padding:4px 8px;
   text-align:center;vertical-align:middle;background:var(--bg2)}
 #tabla thead .actions-col{z-index:3;background:var(--ink)}

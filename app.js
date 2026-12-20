@@ -5,7 +5,7 @@
 
    El catálogo vive en catalogo.json. Campos por ficha:
      id, titulo, autor, coleccion, paginas, sinopsis, portada,
-     archivo, enlace, precio, disponible, destacado
+     archivo, enlace, precio, disponible, destacado, nuevo
    - id:      opcional; si falta se genera del título (m-titulo)
    - archivo: nombre en el servidor de PDFs (se antepone MAREA_PDF_BASE)
    - enlace:  URL externa de respaldo (p. ej. Mega)
@@ -126,7 +126,8 @@
       precio: num(p.precio),
       stock: disponible ? 1 : 0,
       impreso: p.impreso !== false,
-      destacado: !!p.destacado
+      destacado: !!p.destacado,
+      nuevo: !!p.nuevo
     };
   }
 
@@ -382,6 +383,7 @@
 
     return '<article class="card">' +
       '<button class="cover-btn" type="button" data-action="open" data-id="' + esc(p.id) + '" aria-label="Ver ficha de ' + esc(p.titulo) + '">' + portada(p) + '</button>' +
+      (p.nuevo ? '<span class="ribbon">Nuevo</span>' : '') +
       '<div class="card-body">' +
       '<p class="meta">' + esc(metaLinea(p)) +
         (p.destacado ? ' <span class="tag">Destacado</span>' : '') + '</p>' +

@@ -39,7 +39,7 @@ config.js           window.MAREA_PDF_BASE (base de los PDF)
 catalogo.json       Respaldo público si /api/catalogo no responde
 admin.html          Inventario privado (/admin)
 admin.css           Estilos del inventario
-admin.js            Login, tabla, destacados, ventas y panel
+admin.js            Login, tabla, destacados, nuevos, ventas y panel
 worker/index.js     Worker: assets, PDFs, contador y rutas
 worker/admin.js     API del catálogo y del inventario
 worker/inventario.js Durable Object con SQLite y siembra inicial
@@ -79,6 +79,8 @@ Campos principales de un título:
 - `publicado`: si no está marcado, no aparece en el catálogo público.
 - `destacado`: lo marca la estrella del admin y el catálogo público lo usa para
   mostrar la etiqueta «Destacado».
+- `nuevo`: lo marca el triángulo del admin; el catálogo público muestra una
+  cinta diagonal «Nuevo» en la portada. Es manual, no depende de la fecha.
 
 ## Admin
 
@@ -88,8 +90,8 @@ cambia por una cookie `HttpOnly` firmada con HMAC-SHA256, válida por 8 horas.
 
 Desde el admin se puede:
 
-- buscar y filtrar por colección, estado o solo destacados;
-- marcar destacados con la estrella de la tabla (el catálogo público la usa);
+- buscar y filtrar por colección, estado, solo destacados o solo nuevos;
+- marcar destacados con la estrella y nuevos con el triángulo de la tabla;
 - editar título, autoría, colección, páginas, precio, stock, PDF, sinopsis y notas;
 - ajustar el precio y la base de vendidos directamente en la tabla;
 - sumar o restar stock (queda un movimiento registrado);

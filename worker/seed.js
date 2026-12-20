@@ -15,6 +15,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 1,
+    "nuevo": 0,
     "orden": 0,
     "vendidos_base": 2,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -33,6 +34,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 1,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -51,6 +53,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 2,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -69,6 +72,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 1,
+    "nuevo": 0,
     "orden": 3,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -87,6 +91,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 4,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -105,6 +110,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 5,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -123,6 +129,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 6,
     "vendidos_base": 2,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -141,6 +148,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 7,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -159,6 +167,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 8,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -177,6 +186,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 9,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -195,6 +205,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 1,
+    "nuevo": 0,
     "orden": 10,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -213,6 +224,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 11,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -231,6 +243,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 12,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -249,6 +262,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 13,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -267,6 +281,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 14,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -285,6 +300,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 15,
     "vendidos_base": 2,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -303,6 +319,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 1,
+    "nuevo": 0,
     "orden": 16,
     "vendidos_base": 4,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -321,6 +338,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 17,
     "vendidos_base": 2,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -339,6 +357,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 18,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -357,6 +376,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 19,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -375,6 +395,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 1,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 20,
     "vendidos_base": 1,
     "notas": "Importado de MAREA.ods; publicado (T=OK)."
@@ -393,6 +414,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 100,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -411,6 +433,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 101,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -429,6 +452,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 102,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -447,6 +471,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 103,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -465,6 +490,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 104,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -483,6 +509,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 105,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -501,6 +528,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 106,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -519,6 +547,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 107,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -537,6 +566,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 108,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Historia, sin T=OK)."
@@ -555,6 +585,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 109,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -573,6 +604,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 110,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -591,6 +623,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 111,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -609,6 +642,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 112,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -627,6 +661,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 113,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -645,6 +680,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 114,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Praxis, sin T=OK)."
@@ -663,6 +699,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 115,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK). Ventas antiguas no contadas."
@@ -681,6 +718,7 @@ export const SEED = [
     "impreso": 1,
     "publicado": 0,
     "destacado": 0,
+    "nuevo": 0,
     "orden": 116,
     "vendidos_base": 0,
     "notas": "Importado de MAREA.ods; oculto (hoja Hackratas, sin T=OK). Ventas antiguas no contadas."

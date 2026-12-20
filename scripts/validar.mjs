@@ -55,6 +55,7 @@ catalogo.forEach((p, i) => {
     errores.push(`${donde} ${nombre}: «disponible» debe ser true o false (el stock exacto no se publica)`);
   }
   if (typeof p.destacado !== 'boolean') errores.push(`${donde} ${nombre}: «destacado» debe ser true o false`);
+  if (typeof p.nuevo !== 'boolean') errores.push(`${donde} ${nombre}: «nuevo» debe ser true o false`);
 
   if (p.archivo && p.enlace) avisos.push(`${donde} ${nombre}: tiene «archivo» y «enlace»; se usará el archivo`);
   if (p.archivo && !/^https?:\/\//i.test(p.archivo) && p.archivo.includes(':')) {

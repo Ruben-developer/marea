@@ -15,7 +15,7 @@
     vista: 'inventario',
     panel: null,
     movPagina: 0,
-    filtros: { q: '', col: '', estado: '', dest: false }
+    filtros: { q: '', col: '', estado: '', dest: false, nuevo: false }
   };
   var toastTimer = null;
 
@@ -109,6 +109,10 @@
         'data-destacar="' + esc(t.id) + '" aria-pressed="' + (t.destacado ? 'true' : 'false') + '" ' +
         'aria-label="' + (t.destacado ? 'Quitar destacado' : 'Marcar como destacado') + ' de ' + esc(t.titulo) + '">' +
         (t.destacado ? '★' : '☆') + '</button></td>' +
+      '<td><button class="tri' + (t.nuevo ? ' on' : '') + '" type="button" ' +
+        'data-nuevo="' + esc(t.id) + '" aria-pressed="' + (t.nuevo ? 'true' : 'false') + '" ' +
+        'aria-label="' + (t.nuevo ? 'Quitar nuevo' : 'Marcar como nuevo') + ' de ' + esc(t.titulo) + '">' +
+        (t.nuevo ? '▲' : '△') + '</button></td>' +
       '<td><span class="badge ' + estado + '">' + ETIQUETA[estado] + '</span></td>' +
       '<td>' +
         '<button class="link" type="button" data-edit="' + esc(t.id) + '">' + esc(t.titulo) + '</button>' +
@@ -142,6 +146,7 @@
       if (state.filtros.col && t.coleccion !== state.filtros.col) return false;
       if (state.filtros.estado && estadoDe(t) !== state.filtros.estado) return false;
       if (state.filtros.dest && !t.destacado) return false;
+      if (state.filtros.nuevo && !t.nuevo) return false;
       if (q && (t.titulo + ' ' + t.autor).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
@@ -192,6 +197,7 @@
     f.elements.impreso.checked = t ? !!t.impreso : true;
     f.elements.publicado.checked = t ? !!t.publicado : false;
     f.elements.destacado.checked = t ? !!t.destacado : false;
+    f.elements.nuevo.checked = t ? !!t.nuevo : false;
     $('#editDlg').showModal();
     setTimeout(function () { f.elements.titulo.focus(); }, 0);
   }
@@ -213,7 +219,8 @@
       notas: f.elements.notas.value.trim(),
       impreso: f.elements.impreso.checked,
       publicado: f.elements.publicado.checked,
-      destacado: f.elements.destacado.checked
+      destacado: f.elements.destacado.checked,
+      nuevo: f.elements.nuevo.checked
     };
     if (!datos.titulo) {
       $('#editError').textContent = 'El título es obligatorio.';
@@ -287,6 +294,22 @@
       reemplazarTitulo(actualizado);
       render();
       toast(actualizado.destacado ? 'Marcado como destacado' : 'Quitado de destacados');
+      invalidarPanel();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  async function toggleNuevo(id) {
+    var t = state.titulos.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    try {
+      var actualizado = await api('/api/admin/titulos/' + encodeURIComponent(id), {
+        method: 'PATCH', body: JSON.stringify({ nuevo: !t.nuevo })
+      });
+      reemplazarTitulo(actualizado);
+      render();
+      toast(actualizado.nuevo ? 'Marcado como nuevo' : 'Quitado de nuevos');
       invalidarPanel();
     } catch (err) {
       toast(err.message, true);
@@ -432,7 +455,7 @@
     if (!d) return;
     var t = d.totales;
     $('#panelInfo').textContent = t.titulos + ' títulos · ' + t.publicados + ' publicados · ' +
-      t.destacados + ' destacados · actualizado ' + fechaCorta(d.generado_en);
+      t.destacados + ' destacados · ' + t.nuevos + ' nuevos · actualizado ' + fechaCorta(d.generado_en);
 
     $('#kpis').innerHTML =
       kpi('Vendidos totales', numero(t.vendidos_total), 'Excel ' + numero(t.vendidos_base) + ' + panel ' + numero(t.ventas_registradas)) +
@@ -521,6 +544,10 @@
       state.filtros.dest = e.target.checked;
       render();
     });
+    $('#nuevo').addEventListener('change', function (e) {
+      state.filtros.nuevo = e.target.checked;
+      render();
+    });
 
     document.querySelectorAll('.view-tab').forEach(function (tab) {
       tab.addEventListener('click', function () { mostrarVista(tab.dataset.view); });
@@ -543,6 +570,8 @@
       if (edit) { abrirEdit(edit.dataset.edit); return; }
       var star = e.target.closest('[data-destacar]');
       if (star) { toggleDestacado(star.dataset.destacar); return; }
+      var nuevo = e.target.closest('[data-nuevo]');
+      if (nuevo) { toggleNuevo(nuevo.dataset.nuevo); return; }
       var stock = e.target.closest('[data-stock]');
       if (stock) ajustarStock(stock.dataset.id, Number(stock.dataset.stock));
     });

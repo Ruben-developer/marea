@@ -16,12 +16,12 @@ const MAX_INTENTOS = 5;
 const VENTANA_MIN = 10;
 const COLS = [
   'id', 'titulo', 'titulo_norm', 'autor', 'coleccion', 'paginas', 'sinopsis',
-  'archivo', 'precio', 'stock', 'impreso', 'publicado', 'destacado', 'orden',
-  'vendidos_base', 'notas', 'creado_en', 'actualizado_en',
+  'archivo', 'precio', 'stock', 'impreso', 'publicado', 'destacado', 'nuevo',
+  'orden', 'vendidos_base', 'notas', 'creado_en', 'actualizado_en',
 ];
 const CAMPOS_EDITABLES = [
   'titulo', 'autor', 'coleccion', 'paginas', 'sinopsis', 'archivo', 'precio',
-  'stock', 'impreso', 'publicado', 'destacado', 'orden', 'notas', 'vendidos_base',
+  'stock', 'impreso', 'publicado', 'destacado', 'nuevo', 'orden', 'notas', 'vendidos_base',
 ];
 const COLECCIONES = ['historia', 'praxis', 'otros'];
 
@@ -234,7 +234,7 @@ async function handleCatalogo(env) {
   if (!baseDe(env)) return error('Base de datos no configurada', 503);
   const { results } = await baseDe(env).prepare(`
     SELECT id, titulo, autor, coleccion, paginas, sinopsis, archivo,
-           precio, stock, impreso, destacado
+           precio, stock, impreso, destacado, nuevo
     FROM titulos
     WHERE publicado = 1
     ORDER BY orden, titulo
@@ -253,6 +253,7 @@ async function handleCatalogo(env) {
     disponible: r.stock > 0,
     impreso: !!r.impreso,
     destacado: !!r.destacado,
+    nuevo: !!r.nuevo,
   }));
   return json(data, 200, {
     'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
@@ -325,16 +326,17 @@ async function handleTitulos(request, env, url) {
     const impreso = body.impreso ? 1 : 0;
     const publicado = body.publicado ? 1 : 0;
     const destacado = body.destacado ? 1 : 0;
+    const nuevo = body.nuevo ? 1 : 0;
     const sinopsis = texto(body.sinopsis, 20000);
     const notas = texto(body.notas, 2000);
     await baseDe(env).prepare(`
       INSERT INTO titulos
         (id, titulo, titulo_norm, autor, coleccion, paginas, sinopsis, archivo,
-         precio, stock, impreso, publicado, destacado, orden, vendidos_base, notas)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         precio, stock, impreso, publicado, destacado, nuevo, orden, vendidos_base, notas)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       id, titulo, tituloNorm, texto(body.autor, 200), coleccion, paginas,
-      sinopsis, archivo, precio, stock, impreso, publicado, destacado,
+      sinopsis, archivo, precio, stock, impreso, publicado, destacado, nuevo,
       orden, vendidos, notas,
     ).run();
     const fila = await baseDe(env).prepare('SELECT * FROM titulos WHERE id = ?').bind(id).first();
@@ -453,7 +455,7 @@ async function handleTitulos(request, env, url) {
         valor = entero(body.vendidos_base, 0, 100000, 0);
       } else if (campo === 'notas') {
         valor = texto(body.notas, 2000);
-      } else if (campo === 'impreso' || campo === 'publicado' || campo === 'destacado') {
+      } else if (campo === 'impreso' || campo === 'publicado' || campo === 'destacado' || campo === 'nuevo') {
         valor = body[campo] ? 1 : 0;
       }
       sets.push(campo + ' = ?');
@@ -477,7 +479,7 @@ async function handlePanel(env) {
 
   const { results: filas } = await db.prepare(`
     SELECT t.id, t.titulo, t.autor, t.coleccion, t.precio, t.stock,
-           t.impreso, t.publicado, t.destacado, t.vendidos_base,
+           t.impreso, t.publicado, t.destacado, t.nuevo, t.vendidos_base,
            COALESCE(SUM(CASE WHEN m.motivo = 'venta' THEN -m.delta ELSE 0 END), 0) AS ventas
     FROM titulos t
     LEFT JOIN movimientos m ON m.titulo_id = t.id
@@ -506,6 +508,7 @@ async function handlePanel(env) {
       impreso: !!r.impreso,
       publicado: !!r.publicado,
       destacado: !!r.destacado,
+      nuevo: !!r.nuevo,
       vendidos_base: base,
       ventas,
       vendidos,
@@ -517,6 +520,7 @@ async function handlePanel(env) {
     titulos: porTitulo.length,
     publicados: 0,
     destacados: 0,
+    nuevos: 0,
     con_stock: 0,
     agotados: 0,
     stock_bajo: 0,
@@ -536,6 +540,7 @@ async function handlePanel(env) {
   for (const t of porTitulo) {
     if (t.publicado) totales.publicados += 1;
     if (t.destacado) totales.destacados += 1;
+    if (t.nuevo) totales.nuevos += 1;
     if (t.stock > 0 && t.publicado) totales.con_stock += 1;
     if (t.impreso && t.stock === 0 && t.publicado) {
       totales.agotados += 1;
@@ -629,7 +634,7 @@ async function handleExport(request, env, url) {
   }
   const cols = [
     'id', 'titulo', 'autor', 'coleccion', 'paginas', 'precio', 'stock',
-    'vendidos_base', 'impreso', 'publicado', 'destacado', 'archivo',
+    'vendidos_base', 'impreso', 'publicado', 'destacado', 'nuevo', 'archivo',
     'sinopsis', 'notas',
   ];
   const filas = [cols.join(',')];

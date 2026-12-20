@@ -26,6 +26,7 @@ const ESQUEMA = [
     impreso       INTEGER NOT NULL DEFAULT 1 CHECK (impreso IN (0, 1)),
     publicado     INTEGER NOT NULL DEFAULT 0 CHECK (publicado IN (0, 1)),
     destacado     INTEGER NOT NULL DEFAULT 0 CHECK (destacado IN (0, 1)),
+    nuevo         INTEGER NOT NULL DEFAULT 0 CHECK (nuevo IN (0, 1)),
     orden         INTEGER NOT NULL DEFAULT 0,
     vendidos_base INTEGER NOT NULL DEFAULT 0 CHECK (vendidos_base >= 0),
     notas         TEXT NOT NULL DEFAULT '',
@@ -57,8 +58,8 @@ const ESQUEMA = [
 
 const COLS_SEMILLA = [
   'id', 'titulo', 'titulo_norm', 'autor', 'coleccion', 'paginas', 'sinopsis',
-  'archivo', 'precio', 'stock', 'impreso', 'publicado', 'destacado', 'orden',
-  'vendidos_base', 'notas',
+  'archivo', 'precio', 'stock', 'impreso', 'publicado', 'destacado', 'nuevo',
+  'orden', 'vendidos_base', 'notas',
 ];
 
 export class Inventario extends DurableObject {
@@ -68,6 +69,10 @@ export class Inventario extends DurableObject {
     this.sql = ctx.storage.sql;
     ctx.blockConcurrencyWhile(async () => {
       for (const sql of ESQUEMA) this.sql.exec(sql);
+      const columnas = this.sql.exec('PRAGMA table_info(titulos)').toArray().map((c) => c.name);
+      if (!columnas.includes('nuevo')) {
+        this.sql.exec('ALTER TABLE titulos ADD COLUMN nuevo INTEGER NOT NULL DEFAULT 0');
+      }
       this.sql.exec(
         "INSERT OR IGNORE INTO config (clave, valor) VALUES ('precio_defecto', '1000')",
       );

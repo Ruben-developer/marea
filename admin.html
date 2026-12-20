@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#e9e1cd">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="/admin.css?v=20261213a">
+<link rel="stylesheet" href="/admin.css?v=20261220a">
 </head>
 <body>
 <main class="wrap">
@@ -65,13 +65,15 @@
         <option value="oculto">Oculto</option>
       </select>
       <label class="check-inline"><input id="dest" type="checkbox"> Solo destacados</label>
+      <label class="check-inline"><input id="nuevo" type="checkbox"> Solo nuevos</label>
     </div>
 
     <div class="table-wrap">
       <table id="tabla">
         <thead>
           <tr>
-            <th scope="col"><span class="sr-only">Destacado</span></th>
+            <th scope="col">Destacado</th>
+            <th scope="col">Nuevo</th>
             <th scope="col">Estado</th>
             <th scope="col">Título</th>
             <th scope="col">Colección</th>
@@ -206,6 +208,7 @@
       <label class="check"><input name="impreso" type="checkbox"> Impreso</label>
       <label class="check"><input name="publicado" type="checkbox"> Publicado</label>
       <label class="check"><input name="destacado" type="checkbox"> Destacado</label>
+      <label class="check"><input name="nuevo" type="checkbox"> Nuevo</label>
     </div>
     <footer class="dlg-foot">
       <p id="editError" class="error" role="alert"></p>
@@ -215,6 +218,6 @@
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="/admin.js?v=20261213a"></script>
+<script src="/admin.js?v=20261220a"></script>
 </body>
 </html>
