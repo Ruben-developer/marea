@@ -10,14 +10,14 @@ import { DurableObject } from 'cloudflare:workers';
 
 import { SEED } from './seed.js';
 
-const ESQUEMA = [
-  `CREATE TABLE IF NOT EXISTS titulos (
+function definicionTitulos(nombre, ifNotExists = true) {
+  return `CREATE TABLE ${ifNotExists ? 'IF NOT EXISTS ' : ''}${nombre} (
     id            TEXT PRIMARY KEY,
     titulo        TEXT NOT NULL,
     titulo_norm   TEXT NOT NULL UNIQUE,
     autor         TEXT NOT NULL DEFAULT '',
     coleccion     TEXT NOT NULL DEFAULT 'historia'
-                  CHECK (coleccion IN ('historia', 'praxis', 'otros')),
+                  CHECK (coleccion IN ('historia', 'praxis', 'hacktivismo', 'otros')),
     paginas       INTEGER,
     sinopsis      TEXT NOT NULL DEFAULT '',
     archivo       TEXT,
@@ -32,7 +32,11 @@ const ESQUEMA = [
     notas         TEXT NOT NULL DEFAULT '',
     creado_en     TEXT NOT NULL DEFAULT (datetime('now')),
     actualizado_en TEXT NOT NULL DEFAULT (datetime('now'))
-  )`,
+  )`;
+}
+
+const ESQUEMA = [
+  definicionTitulos('titulos'),
   'CREATE INDEX IF NOT EXISTS idx_titulos_publicado ON titulos (publicado, orden)',
   'CREATE INDEX IF NOT EXISTS idx_titulos_coleccion ON titulos (coleccion)',
   `CREATE TABLE IF NOT EXISTS movimientos (
@@ -73,6 +77,7 @@ export class Inventario extends DurableObject {
       if (!columnas.includes('nuevo')) {
         this.sql.exec('ALTER TABLE titulos ADD COLUMN nuevo INTEGER NOT NULL DEFAULT 0');
       }
+      this.migrarHacktivismo();
       this.sql.exec(
         "INSERT OR IGNORE INTO config (clave, valor) VALUES ('precio_defecto', '1000')",
       );
@@ -85,6 +90,56 @@ export class Inventario extends DurableObject {
       const { n } = this.sql.exec('SELECT COUNT(*) AS n FROM titulos').one();
       if (n === 0) this.sembrar();
     });
+  }
+
+  /** La colección Hacktivismo exige ampliar el CHECK de titulos.coleccion.
+      SQLite no permite modificar un CHECK: se reconstruye la tabla conservando
+      los datos, los índices y los movimientos. También migra los títulos que
+      estaban en «otros» (los dos cuadernillos de Hackratas). */
+  migrarHacktivismo() {
+    const fila = this.sql.exec(
+      "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'titulos'",
+    ).toArray()[0];
+    const definicion = (fila && fila.sql) || '';
+    if (!definicion.includes("'hacktivismo'")) {
+      const columnas = this.sql.exec('PRAGMA table_info(titulos)').toArray().map((c) => c.name);
+      const lista = columnas.join(', ');
+      const movimientos = this.sql.exec('SELECT * FROM movimientos').toArray();
+      let fkApagadas = false;
+      try {
+        this.sql.exec('PRAGMA foreign_keys = OFF');
+        fkApagadas = true;
+      } catch {
+        // Si el motor no permite desactivar las claves foráneas, se restauran
+        // los movimientos desde la copia en memoria tras reconstruir.
+      }
+      try {
+        this.storage.transactionSync(() => {
+          this.sql.exec('DROP TABLE IF EXISTS titulos_nuevo');
+          this.sql.exec(definicionTitulos('titulos_nuevo', false));
+          this.sql.exec(`INSERT INTO titulos_nuevo (${lista}) SELECT ${lista} FROM titulos`);
+          this.sql.exec('DROP TABLE titulos');
+          this.sql.exec('ALTER TABLE titulos_nuevo RENAME TO titulos');
+          this.sql.exec('CREATE INDEX IF NOT EXISTS idx_titulos_publicado ON titulos (publicado, orden)');
+          this.sql.exec('CREATE INDEX IF NOT EXISTS idx_titulos_coleccion ON titulos (coleccion)');
+          const quedan = this.sql.exec('SELECT COUNT(*) AS n FROM movimientos').one().n;
+          if (quedan !== movimientos.length) {
+            this.sql.exec('DELETE FROM movimientos');
+            for (const m of movimientos) {
+              this.sql.exec(
+                'INSERT INTO movimientos (id, titulo_id, delta, motivo, nota, creado_en) VALUES (?, ?, ?, ?, ?, ?)',
+                m.id, m.titulo_id, m.delta, m.motivo, m.nota, m.creado_en,
+              );
+            }
+          }
+        });
+      } finally {
+        if (fkApagadas) {
+          try { this.sql.exec('PRAGMA foreign_keys = ON'); } catch {}
+        }
+      }
+    }
+    this.sql.exec("UPDATE titulos SET coleccion = 'hacktivismo' WHERE coleccion = 'otros'");
   }
 
   sembrar() {

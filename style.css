@@ -246,6 +246,75 @@ footer ul{list-style:none;padding:0}
   overflow:visible}
 #toast:not(.show){display:none}
 
+/* =========================================================
+   COLECCIÓN HACKTIVISMO · Negro-azul, terminal y glitch
+   Se activa con data-coleccion="hacktivismo" en <html>.
+   Mantiene la estructura de Xilografía, pero cambia los tokens
+   a negro-azul, la tipografía a monoespaciada de sistema y
+   añade un temblor cromático en los titulares.
+   ========================================================= */
+:root[data-coleccion="hacktivismo"]{
+  --bg:#05080f; --bg2:#0a1220; --ink:#dbeafe; --ink2:#8fb0d4; --line:#1d3557;
+  --acento:#3b9eff; --red:#3b9eff; --redtxt:#8cc8ff; --on-acento:#03101f;
+  --display:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --body:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --sans:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+}
+:root[data-coleccion="hacktivismo"][data-theme=dark]{
+  --bg:#02050b; --bg2:#060d19; --ink:#cfe4ff; --ink2:#7f9fc4; --line:#132a47;
+  --acento:#4da3ff; --red:#4da3ff; --redtxt:#8cc8ff; --on-acento:#020812;
+}
+:root[data-coleccion="hacktivismo"] ::selection{background:var(--acento);color:var(--on-acento)}
+:root[data-coleccion="hacktivismo"] :focus-visible{outline-color:var(--acento)}
+:root[data-coleccion="hacktivismo"] .site-header{border-bottom-color:var(--acento)}
+:root[data-coleccion="hacktivismo"] footer{border-top-color:var(--acento)}
+:root[data-coleccion="hacktivismo"] .logo{filter:hue-rotate(205deg) saturate(1.35) brightness(1.15)}
+:root[data-coleccion="hacktivismo"] nav a[aria-current="page"]{
+  border-color:var(--acento);background:var(--acento);color:var(--on-acento)}
+:root[data-coleccion="hacktivismo"] .btn{
+  border-color:var(--acento);color:var(--ink)}
+:root[data-coleccion="hacktivismo"] .btn:hover{
+  background:var(--acento);color:var(--on-acento)}
+:root[data-coleccion="hacktivismo"] .btn-solid{
+  background:var(--acento);border-color:var(--acento);color:var(--on-acento)}
+:root[data-coleccion="hacktivismo"] .btn-solid:hover{
+  background:transparent;color:var(--ink)}
+:root[data-coleccion="hacktivismo"] .controls,
+:root[data-coleccion="hacktivismo"] .card{
+  border-color:var(--line)}
+:root[data-coleccion="hacktivismo"] .controls{border-color:var(--acento)}
+:root[data-coleccion="hacktivismo"] .card{border-left-color:var(--acento)}
+:root[data-coleccion="hacktivismo"] .card:hover{
+  border-color:var(--acento);border-left-color:var(--ink)}
+:root[data-coleccion="hacktivismo"] .micro{font-style:normal}
+:root[data-coleccion="hacktivismo"] h1,
+:root[data-coleccion="hacktivismo"] h2,
+:root[data-coleccion="hacktivismo"] h3,
+:root[data-coleccion="hacktivismo"] .brand-name,
+:root[data-coleccion="hacktivismo"] .section-h,
+:root[data-coleccion="hacktivismo"] .foot-end{
+  letter-spacing:.05em;
+  text-shadow:1.5px 0 0 rgba(59,158,255,.55), -1.5px 0 0 rgba(0,229,255,.35);
+}
+:root[data-coleccion="hacktivismo"] .view-title,
+:root[data-coleccion="hacktivismo"] .hero h1{
+  animation:hack-glitch 7s steps(1,end) infinite;
+}
+:root[data-coleccion="hacktivismo"] .card h3:hover{
+  text-shadow:-3px 0 0 var(--acento), 3px 0 0 rgba(0,229,255,.55);
+}
+@keyframes hack-glitch{
+  0%, 91%, 100%{text-shadow:1.5px 0 0 rgba(59,158,255,.55), -1.5px 0 0 rgba(0,229,255,.35);
+    transform:translateX(0)}
+  92%{text-shadow:-5px 0 0 rgba(59,158,255,.8), 5px 0 0 rgba(0,229,255,.6);
+    transform:translateX(1px)}
+  93%{text-shadow:4px 0 0 rgba(59,158,255,.7), -4px 0 0 rgba(0,229,255,.5);
+    transform:translateX(-1px)}
+  94%{text-shadow:1.5px 0 0 rgba(59,158,255,.55), -1.5px 0 0 rgba(0,229,255,.35);
+    transform:translateX(0)}
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:760px){
   .head-row{gap:10px 16px}

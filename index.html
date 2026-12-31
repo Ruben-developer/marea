@@ -11,13 +11,16 @@
 <!-- Todo se sirve desde el propio dominio (catálogo, portadas, PDFs). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'">
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=20261220a">
+<link rel="stylesheet" href="style.css?v=20261231a">
 <script>
   /* Aplica el tema guardado antes de pintar, para evitar el destello. */
   (function(){
     try{
       var t = localStorage.getItem('marea_tema_v1');
       document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'light';
+      if (/\/(?:hacktivismo)(?:\/|$)/.test(location.pathname) || /^#\/hacktivismo(?:\/|$)/.test(location.hash)) {
+        document.documentElement.dataset.coleccion = 'hacktivismo';
+      }
     }catch(e){}
   })();
 </script>
@@ -82,6 +85,7 @@
           <button type="button" role="tab" data-col="todas" aria-selected="true">Todas</button>
           <button type="button" role="tab" data-col="historia" aria-selected="false" tabindex="-1">Historia</button>
           <button type="button" role="tab" data-col="praxis" aria-selected="false" tabindex="-1">Praxis</button>
+          <button type="button" role="tab" data-col="hacktivismo" aria-selected="false" tabindex="-1">Hacktivismo</button>
         </div>
       </div>
 
@@ -133,6 +137,6 @@
 </noscript>
 
 <script src="config.js?v=20261113f"></script>
-<script src="app.js?v=20261220a"></script>
+<script src="app.js?v=20261231a"></script>
 </body>
 </html>

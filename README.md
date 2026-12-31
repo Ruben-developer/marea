@@ -29,6 +29,14 @@ El logo es `assets/sello-rojo.png`; el tema claro/noche (`data-theme`) se guarda
 en `localStorage` (`marea_tema_v1`) y se aplica antes de pintar. Detalle de
 tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 
+La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia:
+negro-azul, tipografía monoespaciada de sistema para el aspecto de terminal y
+un temblor cromático en los titulares. No carga fuentes externas: usa pilas
+monoespaciadas del sistema y las portadas generadas mantienen el papel crudo
+con la barra de acento azul. El tema se activa con
+`data-coleccion="hacktivismo"` en `<html>` y se retira al volver a otra
+colección.
+
 ## Estructura
 
 ```
@@ -56,6 +64,7 @@ La fuente de verdad es el Durable Object `Inventario`, con SQLite. Se siembra
 solo la primera vez con `worker/seed.js`:
 
 - **38 títulos** importados de `MAREA.ods` (hojas Historia, Praxis y Hackratas).
+  Los dos de Hackratas viven ahora en la colección `hacktivismo`.
 - **21 publicados** (los que tenían `T=OK`), **17 ocultos** (posibles textos).
 - Precio único de **1000 CLP**.
 - Stock inicial tomado de la columna `Cantidad`; después se ajusta a mano.
@@ -71,7 +80,8 @@ ejemplares no se publica: solo `disponible` (`true`/`false`).
 
 Campos principales de un título:
 
-- `titulo`, `autor`, `coleccion` (`historia`, `praxis` u `otros`), `paginas`.
+- `titulo`, `autor`, `coleccion` (`historia`, `praxis` o `hacktivismo`), `paginas`.
+  El valor legado `otros` se acepta en la base y se migra a `hacktivismo`.
 - `sinopsis`, `archivo` (nombre del PDF o URL `http(s)`), `precio`.
 - `disponible`: si hay ejemplares impresos. Sin stock se muestra como **Agotado**;
   el PDF sigue libre. El número de unidades queda solo en el admin.

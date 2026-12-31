@@ -19,6 +19,10 @@ quedaron ocultos en el admin.
 - [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
 - [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
 - [x] Marca manual de «Nuevo» con triángulo en el admin y cinta diagonal en la portada.
+- [x] Nueva colección Hacktivismo (beta): tema negro-azul, tipografía de terminal,
+      portada con barra azul y migración de los dos títulos de Hackratas desde «otros».
+- [ ] Publicar los títulos de Hacktivismo (`m-103` y `m-104`) cuando tengan
+      sinopsis y PDF; hasta entonces siguen ocultos.
 - [x] Registrar ventas desde el admin y panel de ventas e inventario con gráficas.
 - [x] Dejar en 0 las ventas antiguas de Hackratas; no cuentan en el panel.
 - [x] Editar «Base» y el precio directamente en la tabla, sin abrir la ficha.

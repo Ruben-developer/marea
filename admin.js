@@ -3,7 +3,7 @@
   'use strict';
 
   var $ = function (sel) { return document.querySelector(sel); };
-  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', otros: 'Otros' };
+  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', hacktivismo: 'Hacktivismo' };
   var ETIQUETA = { venta: 'En venta', agotado: 'Agotado', digital: 'Solo digital', oculto: 'Oculto' };
   var ICON_EDIT = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" ' +
     'focusable="false" fill="none" stroke="currentColor" stroke-width="2" ' +

@@ -18,7 +18,7 @@
   'use strict';
 
   /* ---------- constantes ---------- */
-  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', otros: 'Otros' };
+  var COLECCIONES = { historia: 'Historia', praxis: 'Praxis', hacktivismo: 'Hacktivismo', otros: 'Otros' };
   var MICROCOPY_DESCARGA = 'Copia, comparte, reimprime. Se reconoce la autoría, no su propiedad.';
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
@@ -29,6 +29,7 @@
     catalogo: 'Catálogo',
     historia: 'Colección Historia',
     praxis: 'Colección Praxis',
+    hacktivismo: 'Colección Hacktivismo',
     otros: 'Otros títulos',
     carrito: 'Carrito'
   };
@@ -214,16 +215,23 @@
   }
 
   /* Portada generada en Xilografía: papel crudo, doble marco, título en
-     bloque y barra de acento. La colección invierte los dos acentos:
-     Historia = barra bermellón en el título y etiqueta negra en el autor;
-     Praxis = barra negra en el título y etiqueta bermellón en el autor.
+     bloque y barra de acento. La colección decide los acentos:
+     Historia = barra bermellón y etiqueta negra;
+     Praxis = barra negra y etiqueta bermellón;
+     Hacktivismo = barra azul y etiqueta negra.
      Título en Liberation Serif y autor en Liberation Sans, las tipografías
      de las portadas impresas (se cargan con @font-face desde assets/fonts). */
-  var PALETA_PORTADA = { papel: '#ede6d4', tinta: '#17150f', rojo: '#b5342a' };
+  var PALETA_PORTADA = { papel: '#ede6d4', tinta: '#17150f', rojo: '#b5342a', azul: '#1f6feb' };
 
-  function acentoPortada(p) { return p.coleccion === 'historia' ? PALETA_PORTADA.rojo : PALETA_PORTADA.tinta; }
+  function acentoPortada(p) {
+    if (p.coleccion === 'hacktivismo') return PALETA_PORTADA.azul;
+    return p.coleccion === 'historia' ? PALETA_PORTADA.rojo : PALETA_PORTADA.tinta;
+  }
 
-  function etiquetaPortada(p) { return p.coleccion === 'historia' ? PALETA_PORTADA.tinta : PALETA_PORTADA.rojo; }
+  function etiquetaPortada(p) {
+    if (p.coleccion === 'hacktivismo') return PALETA_PORTADA.tinta;
+    return p.coleccion === 'historia' ? PALETA_PORTADA.tinta : PALETA_PORTADA.rojo;
+  }
 
   function ariaPortada(p, label) {
     if (!label) return 'aria-hidden="true"';
@@ -647,19 +655,32 @@
   });
 
   /* ---------- tema ---------- */
+  function aplicarTemaColeccion(nombre) {
+    var raiz = document.documentElement;
+    if (nombre === 'hacktivismo') raiz.dataset.coleccion = 'hacktivismo';
+    else delete raiz.dataset.coleccion;
+    actualizarBotonTema();
+    aplicarColorBarra();
+  }
+  function actualizarBotonTema() {
+    var b = $('#themeBtn');
+    if (!b) return;
+    var claro = document.documentElement.dataset.theme === 'light';
+    var hack = document.documentElement.dataset.coleccion === 'hacktivismo';
+    b.textContent = hack ? (claro ? 'Modo noche' : 'Modo terminal') : (claro ? 'Modo noche' : 'Modo papel');
+    b.setAttribute('aria-pressed', String(claro));
+  }
   function aplicarColorBarra() {
     var m = document.querySelector('meta[name="theme-color"]');
     if (!m) return;
-    m.setAttribute('content', document.documentElement.dataset.theme === 'dark' ? '#14130f' : '#e9e1cd');
+    var hack = document.documentElement.dataset.coleccion === 'hacktivismo';
+    var oscuro = document.documentElement.dataset.theme === 'dark';
+    if (hack) m.setAttribute('content', oscuro ? '#02050b' : '#05080f');
+    else m.setAttribute('content', oscuro ? '#14130f' : '#e9e1cd');
   }
   function setTheme(t) {
     document.documentElement.dataset.theme = t;
-    var claro = t === 'light';
-    var b = $('#themeBtn');
-    if (b) {
-      b.textContent = claro ? 'Modo noche' : 'Modo papel';
-      b.setAttribute('aria-pressed', String(claro));
-    }
+    actualizarBotonTema();
     lsSet(LS_THEME, t);
     aplicarColorBarra();
   }
@@ -670,7 +691,7 @@
 
   /* =========================================================
      ROUTER (rutas reales, sin recargar)
-     /inicio  /catalogo[/descarga]  /historia  /praxis  /carrito
+     /inicio  /catalogo[/descarga]  /historia  /praxis  /hacktivismo  /carrito
      En el respaldo de GitHub Pages se usa hash (#/catalogo): allí no hay
      rewrites y cualquier ruta real devolvería 404.
      ========================================================= */
@@ -713,9 +734,11 @@
     // Ruta desconocida: se muestra el inicio y se corrige la URL.
     if (!ES_PAGES && n0 !== 'inicio' && !TITULOS[n0]) history.replaceState(null, '', hrefDe('inicio'));
 
-    if (name === 'historia' || name === 'praxis' || name === 'otros') { state.col = name; vista = 'catalogo'; }
-    else if (name === 'catalogo') { state.col = 'todas'; }
+    if (name === 'historia' || name === 'praxis' || name === 'hacktivismo' || name === 'otros') {
+      state.col = name; vista = 'catalogo';
+    } else if (name === 'catalogo') { state.col = 'todas'; }
 
+    aplicarTemaColeccion(state.col);
     $$('dialog[open]').forEach(closeDialog);
     $$('.view').forEach(function (v) { v.hidden = v.dataset.view !== vista; });
     $$('[data-nav]').forEach(function (a) {

@@ -23,7 +23,7 @@ const CAMPOS_EDITABLES = [
   'titulo', 'autor', 'coleccion', 'paginas', 'sinopsis', 'archivo', 'precio',
   'stock', 'impreso', 'publicado', 'destacado', 'nuevo', 'orden', 'notas', 'vendidos_base',
 ];
-const COLECCIONES = ['historia', 'praxis', 'otros'];
+const COLECCIONES = ['historia', 'praxis', 'hacktivismo'];
 
 /* Adaptador mínimo con la forma de D1 sobre el Durable Object Inventario.
    Así las consultas del admin siguen siendo SQL y no cambian. */

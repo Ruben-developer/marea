@@ -5,7 +5,9 @@ con el bermellón reservado al sello y a los acentos. La referencia es la impren
 de talla: marcos, filetes, título en bloque y sello estampado.
 
 Sin texturas, sin tramas, sin degradados, sin sombras y sin capas translúcidas.
-Todo se resuelve con colores planos.
+Todo se resuelve con colores planos. La colección **Hacktivismo** tiene una
+variante negro-azul con tipografía de terminal y sombra cromática en titulares,
+documentada más abajo.
 
 ## Tokens
 
@@ -35,16 +37,26 @@ El logo es `assets/sello-rojo.png` (500×500, fondo transparente). Se usa como
 
 `portada()` en `app.js` usa la imagen de `catalogo.json` si existe; si no, dibuja
 `portadaXilo()`: papel crudo `#ede6d4`, doble marco negro, título en bloque en
-mayúsculas, barra de acento a la izquierda y etiqueta negra al pie con el autor.
+mayúsculas, barra de acento a la izquierda y etiqueta al pie con el autor.
 
 La barra de acento tiene alto fijo (132 unidades), independiente del título. La
-colección decide el color: Historia = azul tinta (`#22364a`), Praxis = bermellón
-(`#b5342a`). El título se ajusta solo: baja de cuerpo (de 30 a 12 px) y gana
-líneas (hasta 6) para no superar la barra; solo se recorta con elipsis si el
-texto excede ese límite. La etiqueta del autor es una barra negra centrada y
-ancha, con aire respecto al marco inferior y laterales; el nombre va centrado
-dentro, en la misma tipografía mono de 9 px. La portada no lleva marca,
-colección, sello ni líneas decorativas.
+colección decide los acentos: Historia = barra bermellón (`#b5342a`) y etiqueta
+negra; Praxis = barra negra y etiqueta bermellón; Hacktivismo = barra azul
+(`#1f6feb`) y etiqueta negra. El título se ajusta solo: baja de cuerpo (de 30 a
+12 px) y gana líneas (hasta 6) para no superar la barra; solo se recorta con
+elipsis si el texto excede ese límite. El nombre del autor va en Liberation Sans
+dentro de la etiqueta, con ancho y aire respecto al marco. La portada no lleva
+marca, colección, sello ni líneas decorativas.
+
+## Colección Hacktivismo
+
+La ruta `/hacktivismo` activa `data-coleccion="hacktivismo"` en `<html>` y
+aplica una variante negro-azul sobre la misma estructura de Xilografía:
+fondo `#05080f` / `#02050b` (noche), paneles `#0a1220` / `#060d19`, tinta
+`#dbeafe` / `#cfe4ff`, acento azul `#3b9eff` / `#4da3ff` y filetes azul oscuro.
+Las fuentes son pilas monoespaciadas del sistema (sin peticiones externas), con
+sombra cromática y una animación de glitch breve en los titulares. El sello se
+tiñe de azul con un filtro CSS y las portadas generadas usan la barra azul.
 
 ## Tema claro / oscuro
 
