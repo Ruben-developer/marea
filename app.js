@@ -23,7 +23,7 @@
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
   var LS_HACKMODO = 'marea_hackmodo_v1';
-  var HACKMODOS = { blueprint: 'Blueprint', terminal: 'Terminal' };
+  var HACKMODOS = { plano: 'Plano', terminal: 'Terminal' };
   var MAX_UNIDADES = 99;
   var CONTACTO = { correo: 'contacto-marea@riseup.net', sitio: 'marea.antarquia.cl' };
   var TITULOS = {
@@ -665,7 +665,7 @@
 
   /* ---------- tema ---------- */
   function normalizarHackModo(m) {
-    if (m === 'claro') return 'blueprint';
+    if (m === 'claro' || m === 'blueprint') return 'plano';
     return HACKMODOS[m] ? m : 'terminal';
   }
   function hackModoGuardado() {
@@ -715,7 +715,7 @@
     var raiz = document.documentElement;
     if (raiz.dataset.coleccion === 'hacktivismo') {
       var modo = hackModoActual();
-      m.setAttribute('content', modo === 'blueprint' ? '#f0f4f8' : '#000000');
+      m.setAttribute('content', modo === 'plano' ? '#f0f4f8' : '#000000');
     } else {
       var oscuro = raiz.dataset.theme === 'dark';
       m.setAttribute('content', oscuro ? '#14130f' : '#e9e1cd');

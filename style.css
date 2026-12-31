@@ -19,6 +19,11 @@
   src:url("assets/fonts/LiberationSans-Regular.woff2") format("woff2");
   font-weight:400; font-style:normal; font-display:swap;
 }
+@font-face{
+  font-family:"Liberation Sans Narrow";
+  src:url("assets/fonts/LiberationSansNarrow-Bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+}
 
 :root{
   --bg:#e9e1cd; --bg2:#f4eddc; --ink:#17150f; --ink2:#4a4437; --line:#c3b795;
@@ -250,11 +255,12 @@ footer ul{list-style:none;padding:0}
    COLECCIÓN HACKTIVISMO · dos modos visuales
    Se activa con data-coleccion="hacktivismo" en <html>.
    data-hackmodo elige:
-     - terminal:  negro y verde fósforo (por defecto)
-     - blueprint: gris hielo, carbón y azul cobalto/eléctrico
-   Mantiene la estructura de Xilografía, cambia los tokens,
-   usa tipografía monoespaciada de sistema y añade brillo y
-   temblor cromático en los titulares. Sin fuentes externas.
+     - terminal: negro y verde fósforo (por defecto), tipografía
+                 monoespaciada, brillo, glitch y líneas de barrido
+     - plano:    gris hielo, carbón y azul (plano técnico), tipografía
+                 sans condensada, sin glitch ni sombras cromáticas
+   Mantiene la estructura de Xilografía y usa solo fuentes propias
+   incrustadas o pilas del sistema. Sin fuentes externas.
    ========================================================= */
 :root[data-coleccion="hacktivismo"]{
   --bg:#000; --bg2:#031008; --ink:#c4ffd9; --ink2:#72c493; --line:#0f4a2b;
@@ -280,17 +286,21 @@ footer ul{list-style:none;padding:0}
   --logo-filter:hue-rotate(115deg) saturate(1.8) brightness(1.15);
   color-scheme:dark;
 }
-:root[data-coleccion="hacktivismo"][data-hackmodo="blueprint"]{
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"]{
   --bg:#f0f4f8; --bg2:#fff; --ink:#111827; --ink2:#475569; --line:#cbd5e1;
   --acento:#0052cc; --acento2:#0284c7; --red:#0052cc; --redtxt:#075985; --on-acento:#fff;
-  --glitch-a:rgba(2,132,199,.32); --glitch-b:rgba(0,82,204,.25);
+  --glitch-a:transparent; --glitch-b:transparent;
   --glitch-glow:transparent;
   --glow:none;
   --scanline:transparent;
   --logo-filter:hue-rotate(205deg) saturate(1.35) brightness(.88);
+  --display:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
+  --body:"Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --sans:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
+  --mono:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
   color-scheme:light;
 }
-:root[data-coleccion="hacktivismo"][data-hackmodo="blueprint"] body{
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] body{
   background-color:#f0f4f8;
   background-image:
     linear-gradient(rgba(2,132,199,.08) 1px, transparent 1px),
@@ -350,6 +360,24 @@ footer ul{list-style:none;padding:0}
 }
 :root[data-coleccion="hacktivismo"] .card h3:hover{
   text-shadow:-3px 0 0 var(--glitch-a), 3px 0 0 var(--glitch-b), 0 0 20px var(--glitch-glow);
+}
+/* Plano: sin glitch ni sombras cromáticas; letra técnica condensada. */
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] h1,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] h2,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] h3,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .brand-name,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .section-h,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .foot-end{
+  letter-spacing:.015em;
+  text-shadow:none;
+}
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .view-title,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .hero h1,
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .view-title::after{
+  animation:none;
+}
+:root[data-coleccion="hacktivismo"][data-hackmodo="plano"] .card h3:hover{
+  text-shadow:none;
 }
 @keyframes hack-glitch{
   0%, 91%, 100%{text-shadow:1.5px 0 0 var(--glitch-a), -1.5px 0 0 var(--glitch-b), 0 0 18px var(--glitch-glow);

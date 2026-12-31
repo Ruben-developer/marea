@@ -30,15 +30,15 @@ en `localStorage` (`marea_tema_v1`) y se aplica antes de pintar. Detalle de
 tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 
 La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con dos
-modos visuales que se eligen en la cabecera (`data-hackmodo`): **Blueprint**
-(gris hielo `#f0f4f8`, tinta carbón `#111827`, azul eléctrico `#0284c7` y cobalto
-`#0052cc`, con grilla técnica de fondo) y **Terminal** (negro puro y verde
-fósforo, por defecto). Usa pilas monoespaciadas del sistema, sin fuentes externas,
-con brillo y temblor cromático en los titulares; el modo Terminal suma líneas de
-barrido. Las portadas generadas mantienen el papel crudo con la barra de acento
-azul. El tema se activa con `data-coleccion="hacktivismo"` en `<html>`, recuerda
-el modo en `localStorage` (`marea_hackmodo_v1`) y se retira al volver a otra
-colección.
+modos visuales que se eligen en la cabecera (`data-hackmodo`): **Plano** (plano
+técnico: gris hielo `#f0f4f8`, tinta carbón `#111827`, azul eléctrico `#0284c7`
+y cobalto `#0052cc`, con grilla técnica de fondo, letra sans condensada
+Liberation Sans Narrow y sin glitch) y **Terminal** (negro puro, verde fósforo,
+monoespaciada, con brillo, glitch y líneas de barrido; es el modo por defecto).
+Las fuentes son propias o del sistema, sin peticiones externas. Las portadas
+generadas mantienen el papel crudo con la barra de acento azul. El tema se activa
+con `data-coleccion="hacktivismo"` en `<html>`, recuerda el modo en
+`localStorage` (`marea_hackmodo_v1`) y se retira al volver a otra colección.
 
 ## Estructura
 

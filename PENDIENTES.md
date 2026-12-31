@@ -19,11 +19,13 @@ quedaron ocultos en el admin.
 - [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
 - [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
 - [x] Marca manual de «Nuevo» con triángulo en el admin y cinta diagonal en la portada.
-- [x] Nueva colección Hacktivismo (beta): dos modos visuales (**Blueprint** y
-      **Terminal** verde fósforo), portada con barra azul y migración de los dos
-      títulos de Hackratas desde «otros».
-- [ ] Validar si «Blueprint» queda como nombre definitivo del modo claro de
-      Hacktivismo (alternativas: Cianotipo, Data Sheet, Plano).
+- [x] Nueva colección Hacktivismo (beta): dos modos visuales (**Plano** técnico
+      y **Terminal** verde fósforo), portada con barra azul y migración de los
+      dos títulos de Hackratas desde «otros». El modo Plano usa letra sans
+      condensada incrustada y no lleva glitch; Terminal conserva la monoespaciada
+      con glitch.
+- [ ] Validar si «Plano» queda como nombre definitivo del modo claro de
+      Hacktivismo (alternativas: Cianotipo, Data Sheet, Ficha técnica).
 - [ ] Publicar en producción los títulos de Hacktivismo (`m-103` y `m-104`)
       cuando tengan sinopsis editorial y licencia revisada. En beta, `m-103`
       quedó publicado como prueba visual con el PDF de Editorial Gato Negro
