@@ -19,14 +19,14 @@ quedaron ocultos en el admin.
 - [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
 - [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
 - [x] Marca manual de «Nuevo» con triángulo en el admin y cinta diagonal en la portada.
-- [x] Nueva colección Hacktivismo (beta): **Terminal** verde fósforo y cuatro
-      variantes claras en evaluación (**Protocolo**, **Cifra**, **Clave** y
-      **Panfleto**), portada con barra azul y migración de los dos títulos de
-      Hackratas desde «otros». Las variantes claras usan letra sans condensada
-      incrustada y no llevan glitch; Terminal conserva la monoespaciada con
-      glitch.
-- [ ] Elegir la variante clara definitiva de Hacktivismo (hoy se prueban
-      Protocolo, Cifra, Clave y Panfleto) y retirar las demás del selector.
+- [x] Nueva colección Hacktivismo (beta): modos **Terminal** verde fósforo y
+      **Panfleto** (papel crudo, tinta negra y azul de imprenta), portada con
+      barra azul y migración de los dos títulos de Hackratas desde «otros».
+      Panfleto usa letra sans condensada incrustada y no lleva glitch; Terminal
+      conserva la monoespaciada con glitch.
+- [x] Elegir Panfleto como variante clara definitiva de Hacktivismo; las demás
+      variantes de prueba (Protocolo, Cifra, Clave, Plano, Blueprint, Claro) se
+      retiraron del selector y migran a Panfleto.
 - [ ] Publicar en producción los títulos de Hacktivismo (`m-103` y `m-104`)
       cuando tengan sinopsis editorial y licencia revisada. En beta, `m-103`
       quedó publicado como prueba visual con el PDF de Editorial Gato Negro

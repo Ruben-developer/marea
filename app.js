@@ -23,17 +23,9 @@
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
   var LS_HACKMODO = 'marea_hackmodo_v1';
-  var HACKMODOS = {
-    terminal: 'Terminal',
-    protocolo: 'Protocolo',
-    cifra: 'Cifra',
-    clave: 'Clave',
-    panfleto: 'Panfleto'
-  };
-  var HACKMODO_FONDOS = {
-    terminal: '#000000', protocolo: '#f0f4f8', cifra: '#f7f9fc',
-    clave: '#e9f1fb', panfleto: '#f3efe4'
-  };
+  var HACKMODOS = { terminal: 'Terminal', panfleto: 'Panfleto' };
+  var HACKMODO_FONDOS = { terminal: '#000000', panfleto: '#f3efe4' };
+  var HACKMODOS_ANTIGUOS = ['claro', 'blueprint', 'plano', 'protocolo', 'cifra', 'clave'];
   var MAX_UNIDADES = 99;
   var CONTACTO = { correo: 'contacto-marea@riseup.net', sitio: 'marea.antarquia.cl' };
   var TITULOS = {
@@ -675,8 +667,9 @@
 
   /* ---------- tema ---------- */
   function normalizarHackModo(m) {
-    if (m === 'claro' || m === 'blueprint' || m === 'plano') return 'protocolo';
-    return HACKMODOS[m] ? m : 'terminal';
+    if (HACKMODOS[m]) return m;
+    if (HACKMODOS_ANTIGUOS.indexOf(m) >= 0) return 'panfleto';
+    return 'terminal';
   }
   function hackModoGuardado() {
     return normalizarHackModo(lsGet(LS_HACKMODO));

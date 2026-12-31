@@ -6,8 +6,8 @@ de talla: marcos, filetes, título en bloque y sello estampado.
 
 Sin texturas, sin tramas, sin degradados, sin sombras y sin capas translúcidas.
 Todo se resuelve con colores planos. La colección **Hacktivismo** tiene una
-variante propia con Terminal verde fósforo y cuatro variantes claras en
-evaluación (Protocolo, Cifra, Clave y Panfleto), documentadas más abajo.
+variante propia con dos modos: Terminal verde fósforo y Panfleto, documentados
+más abajo.
 
 ## Tokens
 
@@ -58,19 +58,16 @@ elige en la cabecera con un `<select>` y se guarda en `data-hackmodo` y en
 | Modo | Fondo / paneles | Tinta | Acento | Detalles |
 |---|---|---|---|---|
 | `terminal` | `#000` / `#031008` | `#c4ffd9` | `#2dff86` | negro puro, verde fósforo, monoespaciada, brillo, glitch y líneas de barrido |
-| `protocolo` | `#f0f4f8` / `#fff` | `#111827` | `#0052cc` y `#0284c7` | gris hielo, azul cobalto/eléctrico y grilla técnica de 24 px |
-| `cifra` | `#f7f9fc` / `#fff` | `#0a0f1a` | `#0057ff` y `#0091ff` | blanco frío, azul eléctrico y líneas verticales cada 48 px |
-| `clave` | `#e9f1fb` / `#fff` | `#0b1424` | `#1d4ed8` y `#0b1424` | azul hielo, azul profundo y trama de puntos de 16 px |
 | `panfleto` | `#f3efe4` / `#fbf8f0` | `#14120d` | `#1d4ed8` y `#14120d` | papel crudo, tinta negra y azul de imprenta |
 
 En Terminal las fuentes son pilas monoespaciadas del sistema, con sombra
 cromática y una animación de glitch breve en los titulares; la barra del título
 parpadea como cursor y hay un velo sutil de líneas horizontales.
 
-Las cuatro variantes claras usan Liberation Sans Narrow Bold (incrustada en
+Panfleto usa Liberation Sans Narrow Bold (incrustada en
 `assets/fonts/LiberationSansNarrow-Bold.woff2`, SIL OFL 1.1) para titulares y
-controles, con Liberation Sans para el cuerpo; son letras técnicas condensadas,
-sin monoespaciada ni efecto de hacker, y no llevan glitch, sombra cromática ni
+controles, con Liberation Sans para el cuerpo; es una letra técnica condensada,
+sin monoespaciada ni efecto de hacker. No lleva glitch, sombra cromática ni
 parpadeo. El sello se tiñe con un filtro CSS según el modo (azul/verde) y las
 portadas generadas siempre usan la barra azul `#1f6feb`.
 

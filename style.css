@@ -252,17 +252,14 @@ footer ul{list-style:none;padding:0}
 #toast:not(.show){display:none}
 
 /* =========================================================
-   COLECCIÓN HACKTIVISMO · Terminal + cuatro variantes claras
+   COLECCIÓN HACKTIVISMO · Terminal y Panfleto
    Se activa con data-coleccion="hacktivismo" en <html>.
    data-hackmodo elige:
-     - terminal:  negro y verde fósforo (por defecto), tipografía
-                  monoespaciada, brillo, glitch y líneas de barrido
-     - protocolo: gris hielo, azul cobalto/eléctrico y grilla técnica
-     - cifra:     blanco frío, negro y azul eléctrico con líneas verticales
-     - clave:     azul hielo, negro y azul profundo con trama de puntos
-     - panfleto:  papel crudo, tinta negra y azul de imprenta
-   Las cuatro variantes claras usan letra sans condensada y no llevan
-   glitch ni sombras cromáticas. Solo fuentes propias o del sistema.
+     - terminal: negro y verde fósforo (por defecto), tipografía
+                 monoespaciada, brillo, glitch y líneas de barrido
+     - panfleto: papel crudo, tinta negra y azul de imprenta, letra
+                 sans condensada, sin glitch ni sombras cromáticas
+   Solo fuentes propias o del sistema. Sin fuentes externas.
    ========================================================= */
 :root[data-coleccion="hacktivismo"]{
   --bg:#000; --bg2:#031008; --ink:#c4ffd9; --ink2:#72c493; --line:#0f4a2b;
@@ -288,64 +285,17 @@ footer ul{list-style:none;padding:0}
   --logo-filter:hue-rotate(115deg) saturate(1.8) brightness(1.15);
   color-scheme:dark;
 }
-:root[data-coleccion="hacktivismo"][data-hackmodo="protocolo"]{
-  --bg:#f0f4f8; --bg2:#fff; --ink:#111827; --ink2:#475569; --line:#cbd5e1;
-  --acento:#0052cc; --acento2:#0284c7; --red:#0052cc; --redtxt:#075985; --on-acento:#fff;
-  --glitch-a:transparent; --glitch-b:transparent; --glitch-glow:transparent;
-  --glow:none; --scanline:transparent; --track:.015em;
-  --logo-filter:hue-rotate(205deg) saturate(1.35) brightness(.88);
-  color-scheme:light;
-}
-:root[data-coleccion="hacktivismo"][data-hackmodo="cifra"]{
-  --bg:#f7f9fc; --bg2:#fff; --ink:#0a0f1a; --ink2:#465368; --line:#d3dbe8;
-  --acento:#0057ff; --acento2:#0091ff; --red:#0057ff; --redtxt:#0046cc; --on-acento:#fff;
-  --glitch-a:transparent; --glitch-b:transparent; --glitch-glow:transparent;
-  --glow:none; --scanline:transparent; --track:.065em;
-  --logo-filter:hue-rotate(212deg) saturate(1.6) brightness(.86);
-  color-scheme:light;
-}
-:root[data-coleccion="hacktivismo"][data-hackmodo="clave"]{
-  --bg:#e9f1fb; --bg2:#fff; --ink:#0b1424; --ink2:#44546b; --line:#b6c8e4;
-  --acento:#1d4ed8; --acento2:#0b1424; --red:#1d4ed8; --redtxt:#1e40af; --on-acento:#fff;
-  --glitch-a:transparent; --glitch-b:transparent; --glitch-glow:transparent;
-  --glow:none; --scanline:transparent; --track:.02em;
-  --logo-filter:hue-rotate(205deg) saturate(1.45) brightness(.82);
-  color-scheme:light;
-}
 :root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"]{
   --bg:#f3efe4; --bg2:#fbf8f0; --ink:#14120d; --ink2:#4e473a; --line:#cfc6b4;
   --acento:#1d4ed8; --acento2:#14120d; --red:#1d4ed8; --redtxt:#1e40af; --on-acento:#fff;
   --glitch-a:transparent; --glitch-b:transparent; --glitch-glow:transparent;
   --glow:none; --scanline:transparent; --track:.01em;
   --logo-filter:hue-rotate(205deg) saturate(1.4) brightness(.82);
-  color-scheme:light;
-}
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]){
-  --glitch-a:transparent; --glitch-b:transparent; --glitch-glow:transparent;
-  --glow:none; --scanline:transparent;
   --display:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
   --body:"Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --sans:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
   --mono:"Liberation Sans Narrow","Liberation Sans",system-ui,sans-serif;
-}
-:root[data-coleccion="hacktivismo"][data-hackmodo="protocolo"] body{
-  background-color:#f0f4f8;
-  background-image:
-    linear-gradient(rgba(2,132,199,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(2,132,199,.08) 1px, transparent 1px);
-  background-size:24px 24px;
-  background-attachment:fixed;
-}
-:root[data-coleccion="hacktivismo"][data-hackmodo="cifra"] body{
-  background-color:#f7f9fc;
-  background-image:repeating-linear-gradient(90deg, rgba(0,87,255,.045) 0 1px, transparent 1px 48px);
-  background-attachment:fixed;
-}
-:root[data-coleccion="hacktivismo"][data-hackmodo="clave"] body{
-  background-color:#e9f1fb;
-  background-image:radial-gradient(rgba(29,78,216,.2) 1px, transparent 1.2px);
-  background-size:16px 16px;
-  background-attachment:fixed;
+  color-scheme:light;
 }
 :root[data-coleccion="hacktivismo"][data-hackmodo="terminal"] body::before{
   content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
@@ -400,22 +350,22 @@ footer ul{list-style:none;padding:0}
 :root[data-coleccion="hacktivismo"] .card h3:hover{
   text-shadow:-3px 0 0 var(--glitch-a), 3px 0 0 var(--glitch-b), 0 0 20px var(--glitch-glow);
 }
-/* Variantes claras: sin glitch ni sombras cromáticas; letra técnica. */
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) h1,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) h2,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) h3,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .brand-name,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .section-h,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .foot-end{
-  letter-spacing:var(--track,.015em);
+/* Panfleto: sin glitch ni sombras cromáticas; letra técnica. */
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] h1,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] h2,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] h3,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .brand-name,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .section-h,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .foot-end{
+  letter-spacing:var(--track,.01em);
   text-shadow:none;
 }
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .view-title,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .hero h1,
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .view-title::after{
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .view-title,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .hero h1,
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .view-title::after{
   animation:none;
 }
-:root[data-coleccion="hacktivismo"]:is([data-hackmodo="protocolo"],[data-hackmodo="cifra"],[data-hackmodo="clave"],[data-hackmodo="panfleto"]) .card h3:hover{
+:root[data-coleccion="hacktivismo"][data-hackmodo="panfleto"] .card h3:hover{
   text-shadow:none;
 }
 @keyframes hack-glitch{
