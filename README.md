@@ -29,12 +29,12 @@ El logo es `assets/sello-rojo.png`; el tema claro/noche (`data-theme`) se guarda
 en `localStorage` (`marea_tema_v1`) y se aplica antes de pintar. Detalle de
 tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 
-La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con dos
-modos visuales que se eligen en la cabecera (`data-hackmodo`): **Plano** (plano
-técnico: gris hielo `#f0f4f8`, tinta carbón `#111827`, azul eléctrico `#0284c7`
-y cobalto `#0052cc`, con grilla técnica de fondo, letra sans condensada
-Liberation Sans Narrow y sin glitch) y **Terminal** (negro puro, verde fósforo,
-monoespaciada, con brillo, glitch y líneas de barrido; es el modo por defecto).
+La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con modos
+visuales que se eligen en la cabecera (`data-hackmodo`): **Terminal** (negro puro,
+verde fósforo, monoespaciada, con brillo, glitch y líneas de barrido; es el modo
+por defecto) y cuatro variantes claras en evaluación —**Protocolo**, **Cifra**,
+**Clave** y **Panfleto**—, todas con letra sans condensada Liberation Sans Narrow,
+sin glitch y con paletas de gris hielo/blanco/papel, tinta carbón/negra y azul.
 Las fuentes son propias o del sistema, sin peticiones externas. Las portadas
 generadas mantienen el papel crudo con la barra de acento azul. El tema se activa
 con `data-coleccion="hacktivismo"` en `<html>`, recuerda el modo en

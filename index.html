@@ -11,7 +11,7 @@
 <!-- Todo se sirve desde el propio dominio (catálogo, portadas, PDFs). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'">
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=20261231d">
+<link rel="stylesheet" href="style.css?v=20261231e">
 <script>
   /* Aplica el tema guardado antes de pintar, para evitar el destello. */
   (function(){
@@ -21,8 +21,8 @@
       if (/\/(?:hacktivismo)(?:\/|$)/.test(location.pathname) || /^#\/hacktivismo(?:\/|$)/.test(location.hash)) {
         document.documentElement.dataset.coleccion = 'hacktivismo';
         var m = localStorage.getItem('marea_hackmodo_v1');
-        if (m === 'claro' || m === 'blueprint') m = 'plano';
-        else if (m !== 'plano') m = 'terminal';
+        if (m === 'claro' || m === 'blueprint' || m === 'plano') m = 'protocolo';
+        if (['terminal', 'protocolo', 'cifra', 'clave', 'panfleto'].indexOf(m) < 0) m = 'terminal';
         document.documentElement.dataset.hackmodo = m;
       }
     }catch(e){}
@@ -48,8 +48,11 @@
       <label class="hack-modo" id="hackModoWrap" hidden>
         <span>Modo</span>
         <select id="hackModo">
-          <option value="plano">Plano</option>
           <option value="terminal">Terminal</option>
+          <option value="protocolo">Protocolo</option>
+          <option value="cifra">Cifra</option>
+          <option value="clave">Clave</option>
+          <option value="panfleto">Panfleto</option>
         </select>
       </label>
       <button class="theme-btn" id="themeBtn" type="button" aria-pressed="true">Modo noche</button>
@@ -148,6 +151,6 @@
 </noscript>
 
 <script src="config.js?v=20261113f"></script>
-<script src="app.js?v=20261231d"></script>
+<script src="app.js?v=20261231e"></script>
 </body>
 </html>
