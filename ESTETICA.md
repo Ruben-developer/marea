@@ -6,9 +6,8 @@ de talla: marcos, filetes, título en bloque y sello estampado.
 
 Sin texturas, sin tramas, sin degradados, sin sombras y sin capas translúcidas.
 Todo se resuelve con colores planos. La colección **Hacktivismo** tiene una
-variante propia con tres modos (claro, terminal celeste neón y terminal verde
-fósforo), tipografía de terminal, brillo y sombra cromática en titulares,
-documentada más abajo.
+variante propia con dos modos (Blueprint y Terminal verde fósforo), tipografía
+de terminal, brillo y sombra cromática en titulares, documentada más abajo.
 
 ## Tokens
 
@@ -58,15 +57,16 @@ elige en la cabecera con un `<select>` y se guarda en `data-hackmodo` y en
 
 | Modo | Fondo / paneles | Tinta | Acento | Detalles |
 |---|---|---|---|---|
-| `claro` | `#f5f8fd` / `#fff` | `#07111f` | `#1f6feb` | blanco, negro y azul; sin líneas de barrido |
-| `terminal` | `#000` / `#020812` | `#d7f2ff` | `#3b9eff` | celeste neón, brillo azul y líneas de barrido |
-| `terminal2` | `#000` / `#031008` | `#c4ffd9` | `#2dff86` | verde fósforo, brillo verde y líneas de barrido |
+| `blueprint` | `#f0f4f8` / `#fff` | `#111827` | `#0052cc` y `#0284c7` | gris hielo, carbón y azul; grilla técnica de 24 px en el fondo |
+| `terminal` | `#000` / `#031008` | `#c4ffd9` | `#2dff86` | negro puro, verde fósforo, brillo y líneas de barrido |
 
 Las fuentes son pilas monoespaciadas del sistema (sin peticiones externas), con
-sombra cromática y una animación de glitch breve en los titulares. En los modos
-de terminal la barra del título parpadea como cursor y hay un velo sutil de
-líneas horizontales. El sello se tiñe con un filtro CSS según el modo
-(azul/verde) y las portadas generadas siempre usan la barra azul `#1f6feb`.
+sombra cromática y una animación de glitch breve en los titulares. En Terminal
+la barra del título parpadea como cursor y hay un velo sutil de líneas
+horizontales. En Blueprint el fondo lleva una grilla técnica azul muy tenue, los
+botones y enlaces usan cobalto `#0052cc` y los filetes y acentos eléctricos usan
+`#0284c7`. El sello se tiñe con un filtro CSS según el modo (azul/verde) y las
+portadas generadas siempre usan la barra azul `#1f6feb`.
 
 ## Tema claro / oscuro
 

@@ -23,7 +23,7 @@
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
   var LS_HACKMODO = 'marea_hackmodo_v1';
-  var HACKMODOS = { claro: 'Claro', terminal: 'Terminal', terminal2: 'Terminal 2' };
+  var HACKMODOS = { blueprint: 'Blueprint', terminal: 'Terminal' };
   var MAX_UNIDADES = 99;
   var CONTACTO = { correo: 'contacto-marea@riseup.net', sitio: 'marea.antarquia.cl' };
   var TITULOS = {
@@ -664,16 +664,18 @@
   });
 
   /* ---------- tema ---------- */
-  function hackModoGuardado() {
-    var m = lsGet(LS_HACKMODO);
+  function normalizarHackModo(m) {
+    if (m === 'claro') return 'blueprint';
     return HACKMODOS[m] ? m : 'terminal';
   }
+  function hackModoGuardado() {
+    return normalizarHackModo(lsGet(LS_HACKMODO));
+  }
   function hackModoActual() {
-    var m = document.documentElement.dataset.hackmodo;
-    return HACKMODOS[m] ? m : hackModoGuardado();
+    return normalizarHackModo(document.documentElement.dataset.hackmodo);
   }
   function setHackModo(modo) {
-    if (!HACKMODOS[modo]) modo = 'terminal';
+    modo = normalizarHackModo(modo);
     document.documentElement.dataset.hackmodo = modo;
     lsSet(LS_HACKMODO, modo);
     var sel = $('#hackModo');
@@ -713,7 +715,7 @@
     var raiz = document.documentElement;
     if (raiz.dataset.coleccion === 'hacktivismo') {
       var modo = hackModoActual();
-      m.setAttribute('content', modo === 'claro' ? '#f5f8fd' : '#000000');
+      m.setAttribute('content', modo === 'blueprint' ? '#f0f4f8' : '#000000');
     } else {
       var oscuro = raiz.dataset.theme === 'dark';
       m.setAttribute('content', oscuro ? '#14130f' : '#e9e1cd');

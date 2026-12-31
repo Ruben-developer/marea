@@ -29,15 +29,16 @@ El logo es `assets/sello-rojo.png`; el tema claro/noche (`data-theme`) se guarda
 en `localStorage` (`marea_tema_v1`) y se aplica antes de pintar. Detalle de
 tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 
-La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con tres
-modos visuales que se eligen en la cabecera (`data-hackmodo`): **Claro** (blanco,
-negro y azul), **Terminal** (negro y celeste neón, por defecto) y **Terminal 2**
-(negro y verde fósforo). Usa pilas monoespaciadas del sistema, sin fuentes
-externas, con brillo y temblor cromático en los titulares y líneas de barrido en
-los modos de terminal. Las portadas generadas mantienen el papel crudo con la
-barra de acento azul. El tema se activa con `data-coleccion="hacktivismo"` en
-`<html>`, recuerda el modo en `localStorage` (`marea_hackmodo_v1`) y se retira al
-volver a otra colección. El nombre «Claro» es provisional.
+La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con dos
+modos visuales que se eligen en la cabecera (`data-hackmodo`): **Blueprint**
+(gris hielo `#f0f4f8`, tinta carbón `#111827`, azul eléctrico `#0284c7` y cobalto
+`#0052cc`, con grilla técnica de fondo) y **Terminal** (negro puro y verde
+fósforo, por defecto). Usa pilas monoespaciadas del sistema, sin fuentes externas,
+con brillo y temblor cromático en los titulares; el modo Terminal suma líneas de
+barrido. Las portadas generadas mantienen el papel crudo con la barra de acento
+azul. El tema se activa con `data-coleccion="hacktivismo"` en `<html>`, recuerda
+el modo en `localStorage` (`marea_hackmodo_v1`) y se retira al volver a otra
+colección.
 
 ## Estructura
 
