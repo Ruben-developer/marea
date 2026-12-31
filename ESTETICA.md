@@ -6,7 +6,8 @@ de talla: marcos, filetes, título en bloque y sello estampado.
 
 Sin texturas, sin tramas, sin degradados, sin sombras y sin capas translúcidas.
 Todo se resuelve con colores planos. La colección **Hacktivismo** tiene una
-variante negro-azul con tipografía de terminal y sombra cromática en titulares,
+variante propia con tres modos (claro, terminal celeste neón y terminal verde
+fósforo), tipografía de terminal, brillo y sombra cromática en titulares,
 documentada más abajo.
 
 ## Tokens
@@ -51,18 +52,29 @@ marca, colección, sello ni líneas decorativas.
 ## Colección Hacktivismo
 
 La ruta `/hacktivismo` activa `data-coleccion="hacktivismo"` en `<html>` y
-aplica una variante negro-azul sobre la misma estructura de Xilografía:
-fondo `#05080f` / `#02050b` (noche), paneles `#0a1220` / `#060d19`, tinta
-`#dbeafe` / `#cfe4ff`, acento azul `#3b9eff` / `#4da3ff` y filetes azul oscuro.
+aplica una variante propia sobre la misma estructura de Xilografía. El modo se
+elige en la cabecera con un `<select>` y se guarda en `data-hackmodo` y en
+`localStorage` (`marea_hackmodo_v1`); por defecto es `terminal`.
+
+| Modo | Fondo / paneles | Tinta | Acento | Detalles |
+|---|---|---|---|---|
+| `claro` | `#f5f8fd` / `#fff` | `#07111f` | `#1f6feb` | blanco, negro y azul; sin líneas de barrido |
+| `terminal` | `#000` / `#020812` | `#d7f2ff` | `#3b9eff` | celeste neón, brillo azul y líneas de barrido |
+| `terminal2` | `#000` / `#031008` | `#c4ffd9` | `#2dff86` | verde fósforo, brillo verde y líneas de barrido |
+
 Las fuentes son pilas monoespaciadas del sistema (sin peticiones externas), con
-sombra cromática y una animación de glitch breve en los titulares. El sello se
-tiñe de azul con un filtro CSS y las portadas generadas usan la barra azul.
+sombra cromática y una animación de glitch breve en los titulares. En los modos
+de terminal la barra del título parpadea como cursor y hay un velo sutil de
+líneas horizontales. El sello se tiñe con un filtro CSS según el modo
+(azul/verde) y las portadas generadas siempre usan la barra azul `#1f6feb`.
 
 ## Tema claro / oscuro
 
-`data-theme="light|dark"` en `<html>`. Se guarda en `localStorage`
-(`marea_tema_v1`) y un script en `<head>` lo aplica antes de pintar para evitar
-el destello. El botón de la cabecera alterna y actualiza `<meta name="theme-color">`.
+`data-theme="light|dark"` en `<html>` para el resto del sitio. Se guarda en
+`localStorage` (`marea_tema_v1`) y un script en `<head>` lo aplica antes de
+pintar para evitar el destello. El botón de la cabecera alterna y actualiza
+`<meta name="theme-color">`; queda oculto mientras está activo el tema de
+Hacktivismo, que usa su propio selector de modo.
 
 ## Reglas de estilo
 

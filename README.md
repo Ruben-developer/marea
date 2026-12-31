@@ -29,13 +29,15 @@ El logo es `assets/sello-rojo.png`; el tema claro/noche (`data-theme`) se guarda
 en `localStorage` (`marea_tema_v1`) y se aplica antes de pintar. Detalle de
 tokens y reglas: [`ESTETICA.md`](ESTETICA.md).
 
-La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia:
-negro-azul, tipografía monoespaciada de sistema para el aspecto de terminal y
-un temblor cromático en los titulares. No carga fuentes externas: usa pilas
-monoespaciadas del sistema y las portadas generadas mantienen el papel crudo
-con la barra de acento azul. El tema se activa con
-`data-coleccion="hacktivismo"` en `<html>` y se retira al volver a otra
-colección.
+La colección **Hacktivismo** (`/hacktivismo`) tiene una variante propia con tres
+modos visuales que se eligen en la cabecera (`data-hackmodo`): **Claro** (blanco,
+negro y azul), **Terminal** (negro y celeste neón, por defecto) y **Terminal 2**
+(negro y verde fósforo). Usa pilas monoespaciadas del sistema, sin fuentes
+externas, con brillo y temblor cromático en los titulares y líneas de barrido en
+los modos de terminal. Las portadas generadas mantienen el papel crudo con la
+barra de acento azul. El tema se activa con `data-coleccion="hacktivismo"` en
+`<html>`, recuerda el modo en `localStorage` (`marea_hackmodo_v1`) y se retira al
+volver a otra colección. El nombre «Claro» es provisional.
 
 ## Estructura
 
@@ -66,6 +68,9 @@ solo la primera vez con `worker/seed.js`:
 - **38 títulos** importados de `MAREA.ods` (hojas Historia, Praxis y Hackratas).
   Los dos de Hackratas viven ahora en la colección `hacktivismo`.
 - **21 publicados** (los que tenían `T=OK`), **17 ocultos** (posibles textos).
+  En beta, `m-103` se publicó solo como prueba visual con el PDF de Editorial
+  Gato Negro (`pdfs/hacktivismo-software-libre-y-anarquismo-varios-autores.pdf`);
+  en producción sigue oculto.
 - Precio único de **1000 CLP**.
 - Stock inicial tomado de la columna `Cantidad`; después se ajusta a mano.
 - Las ventas antiguas de los dos títulos de Hackratas se dejaron en **0** y no

@@ -22,6 +22,8 @@
   var MICROCOPY_DESCARGA = 'Copia, comparte, reimprime. Se reconoce la autoría, no su propiedad.';
   var LS_CART = 'marea_carrito_v1';
   var LS_THEME = 'marea_tema_v1';
+  var LS_HACKMODO = 'marea_hackmodo_v1';
+  var HACKMODOS = { claro: 'Claro', terminal: 'Terminal', terminal2: 'Terminal 2' };
   var MAX_UNIDADES = 99;
   var CONTACTO = { correo: 'contacto-marea@riseup.net', sitio: 'marea.antarquia.cl' };
   var TITULOS = {
@@ -444,6 +446,13 @@
       b.setAttribute('aria-selected', String(activo));
       b.tabIndex = activo ? 0 : -1;
     });
+    var tabs = $('#segCol');
+    var act = tabs && tabs.querySelector('[aria-selected="true"]');
+    if (tabs && act) {
+      var ct = tabs.getBoundingClientRect(), at = act.getBoundingClientRect();
+      if (at.left < ct.left) tabs.scrollLeft += at.left - ct.left - 8;
+      else if (at.right > ct.right) tabs.scrollLeft += at.right - ct.right + 8;
+    }
     if ($('#q')) $('#q').value = state.q;
     if ($('#h-catalogo')) $('#h-catalogo').textContent = state.col === 'todas' ? 'Catálogo' : 'Colección ' + COLECCIONES[state.col];
   }
@@ -655,28 +664,60 @@
   });
 
   /* ---------- tema ---------- */
+  function hackModoGuardado() {
+    var m = lsGet(LS_HACKMODO);
+    return HACKMODOS[m] ? m : 'terminal';
+  }
+  function hackModoActual() {
+    var m = document.documentElement.dataset.hackmodo;
+    return HACKMODOS[m] ? m : hackModoGuardado();
+  }
+  function setHackModo(modo) {
+    if (!HACKMODOS[modo]) modo = 'terminal';
+    document.documentElement.dataset.hackmodo = modo;
+    lsSet(LS_HACKMODO, modo);
+    var sel = $('#hackModo');
+    if (sel) sel.value = modo;
+    aplicarColorBarra();
+  }
   function aplicarTemaColeccion(nombre) {
     var raiz = document.documentElement;
-    if (nombre === 'hacktivismo') raiz.dataset.coleccion = 'hacktivismo';
-    else delete raiz.dataset.coleccion;
+    if (nombre === 'hacktivismo') {
+      raiz.dataset.coleccion = 'hacktivismo';
+      raiz.dataset.hackmodo = hackModoActual();
+    } else {
+      delete raiz.dataset.coleccion;
+      delete raiz.dataset.hackmodo;
+    }
     actualizarBotonTema();
     aplicarColorBarra();
   }
   function actualizarBotonTema() {
+    var raiz = document.documentElement;
+    var hack = raiz.dataset.coleccion === 'hacktivismo';
     var b = $('#themeBtn');
-    if (!b) return;
-    var claro = document.documentElement.dataset.theme === 'light';
-    var hack = document.documentElement.dataset.coleccion === 'hacktivismo';
-    b.textContent = hack ? (claro ? 'Modo noche' : 'Modo terminal') : (claro ? 'Modo noche' : 'Modo papel');
-    b.setAttribute('aria-pressed', String(claro));
+    if (b) {
+      b.hidden = hack;
+      var claro = raiz.dataset.theme === 'light';
+      b.textContent = claro ? 'Modo noche' : 'Modo papel';
+      b.setAttribute('aria-pressed', String(claro));
+    }
+    var wrap = $('#hackModoWrap');
+    if (wrap) wrap.hidden = !hack;
+    var sel = $('#hackModo');
+    if (sel) sel.value = hackModoActual();
   }
   function aplicarColorBarra() {
     var m = document.querySelector('meta[name="theme-color"]');
     if (!m) return;
-    var hack = document.documentElement.dataset.coleccion === 'hacktivismo';
-    var oscuro = document.documentElement.dataset.theme === 'dark';
-    if (hack) m.setAttribute('content', oscuro ? '#02050b' : '#05080f');
-    else m.setAttribute('content', oscuro ? '#14130f' : '#e9e1cd');
+    var raiz = document.documentElement;
+    if (raiz.dataset.coleccion === 'hacktivismo') {
+      var modo = hackModoActual();
+      m.setAttribute('content', modo === 'claro' ? '#f5f8fd' : '#000000');
+    } else {
+      var oscuro = raiz.dataset.theme === 'dark';
+      m.setAttribute('content', oscuro ? '#14130f' : '#e9e1cd');
+    }
   }
   function setTheme(t) {
     document.documentElement.dataset.theme = t;
@@ -686,6 +727,9 @@
   }
   if ($('#themeBtn')) $('#themeBtn').addEventListener('click', function () {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+  if ($('#hackModo')) $('#hackModo').addEventListener('change', function (e) {
+    setHackModo(e.target.value);
   });
   aplicarColorBarra();
 
@@ -738,7 +782,7 @@
       state.col = name; vista = 'catalogo';
     } else if (name === 'catalogo') { state.col = 'todas'; }
 
-    aplicarTemaColeccion(state.col);
+    aplicarTemaColeccion(name === 'hacktivismo' ? 'hacktivismo' : '');
     $$('dialog[open]').forEach(closeDialog);
     $$('.view').forEach(function (v) { v.hidden = v.dataset.view !== vista; });
     $$('[data-nav]').forEach(function (a) {

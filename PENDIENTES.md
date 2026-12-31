@@ -19,10 +19,16 @@ quedaron ocultos en el admin.
 - [x] Ocultar las cantidades de stock en el catálogo y la ficha pública.
 - [x] Estrella de destacados en el admin y etiqueta «Destacado» en la web.
 - [x] Marca manual de «Nuevo» con triángulo en el admin y cinta diagonal en la portada.
-- [x] Nueva colección Hacktivismo (beta): tema negro-azul, tipografía de terminal,
-      portada con barra azul y migración de los dos títulos de Hackratas desde «otros».
-- [ ] Publicar los títulos de Hacktivismo (`m-103` y `m-104`) cuando tengan
-      sinopsis y PDF; hasta entonces siguen ocultos.
+- [x] Nueva colección Hacktivismo (beta): tres modos visuales (Claro, Terminal
+      celeste neón y Terminal 2 verde fósforo), portada con barra azul y
+      migración de los dos títulos de Hackratas desde «otros».
+- [ ] Definir el nombre y la paleta definitiva del modo claro de Hacktivismo
+      (hoy se llama «Claro»).
+- [ ] Publicar en producción los títulos de Hacktivismo (`m-103` y `m-104`)
+      cuando tengan sinopsis editorial y licencia revisada. En beta, `m-103`
+      quedó publicado como prueba visual con el PDF de Editorial Gato Negro
+      (`pdfs/hacktivismo-software-libre-y-anarquismo-varios-autores.pdf`);
+      `m-104` sigue oculto.
 - [x] Registrar ventas desde el admin y panel de ventas e inventario con gráficas.
 - [x] Dejar en 0 las ventas antiguas de Hackratas; no cuentan en el panel.
 - [x] Editar «Base» y el precio directamente en la tabla, sin abrir la ficha.
@@ -40,8 +46,9 @@ quedaron ocultos en el admin.
 
 ## 2. PDFs
 
-Los 21 cuadernillos están en `pdfs/`, servidos desde el mismo sitio. El
-contador privado de descargas los registra en `/api/descargas`.
+Los 21 cuadernillos públicos están en `pdfs/`, servidos desde el mismo sitio,
+más la copia de prueba de `m-103` para beta. El contador privado de descargas
+los registra en `/api/descargas`.
 
 - [x] Definir dónde viven los PDFs (mismo sitio, `pdfs/`).
 - [x] Subirlos y rellenar `archivo` en cada ficha.
